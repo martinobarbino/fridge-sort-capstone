@@ -6,4 +6,4 @@
 
 # Must-know from previous steps of the application
 - [ ] What will be the data format that is received in the first step of my method?
-Response: 
+Response: A list of arrays. Each array represents a sorted bin. Example: top shelf: (list of all the food in their top shelf sorted), middle shelf: (list of all the food in their middle shelf sorted).
