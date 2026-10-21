@@ -1,6 +1,76 @@
 import streamlit as st
 
+from fridge_sort_methods import sort_food, Fridge_Layout
+from PIL import Image
+
 st.set_page_config(page_title="Fridge Sorter")
+
+
+#######Style
+
+st.markdown(
+    """
+    <style>
+    /* St. Thomas Purple Background */
+    .stApp {
+        background-color: #510C76;
+        color: white;
+    }
+
+    /* Black Buttons */
+    div.stButton > button {
+        background-color: black;
+        color: white;
+        border: 2px solid white;
+        border-radius: 10px;
+    }
+
+    /* Button Hover */
+    div.stButton > button:hover {
+        background-color: #333333;
+        color: white;
+        border-color: white;
+    }
+
+    /* Make ALL food labels white */
+    div[data-testid="stWidgetLabel"],
+    div[data-testid="stWidgetLabel"] p,
+    div[data-testid="stNumberInput"] label,
+    div[data-testid="stNumberInput"] label p {
+        color: white !important;
+    }
+
+    /* Make expander headings white */
+    div[data-testid="stExpander"] summary,
+    div[data-testid="stExpander"] summary p {
+        color: white !important;
+    }
+
+    /* Make general text white */
+    .stMarkdown p {
+        color: white;
+    }
+
+    </style>
+    """,
+    unsafe_allow_html=True
+)
+
+
+##################################
+
+
+
+
+# Image dictionary to keep all the different food options
+food_images = {
+    "Milk": "images/Milk.png"
+}
+
+
+#making title and first image of their fridge
+st.title("This is your Fridge")
+st.image("images/Fridge_Freezer.jpg", width = 500)
 
 #headers
 st.markdown("<h1 style='text-align: center; color: white;'>Welcome to Fridge Sorter</h1>", unsafe_allow_html=True)
@@ -17,6 +87,9 @@ food_sections = {
 
 food_items = {}
 
+#adding in their food items
+st.subheader("What kind of food do you put in your Fridge?")
+
 #get user input for each food item
 for category, items in food_sections.items():
     with st.expander(category):
@@ -28,10 +101,39 @@ for category, items in food_sections.items():
 st.divider()
 
 #preview user's items
-if st.button("Preview Items"):
+#if st.button("Preview Items"):
 
-    st.subheader("Your Items")
+ #   st.subheader("Your Items")
 
-    for item, quantity in food_items.items():
-        st.write(f"**{item}:** {quantity}")
+  #  for item, quantity in food_items.items():
+   #     st.write(f"**{item}:** {quantity}")
+
+
+fridge_image = Image.open("images/Fridge_Freezer.jpg").convert("RGBA")
+# Creating a button to incorporate the back end sorting method
+if st.button("Sort Your Food"):
+    sorted_food = sort_food(food_items, Fridge_Layout)
+
+
+    st.subheader("Your sorted Items")
+    #st.write(sorted_food)
+    #for section, foods in sorted_food.items():
+        #st.subheader(section)
+
+    fridge_image = Image.open("images/Fridge_Freezer.jpg").convert("RGBA")
+
+    for section, foods in sorted_food.items():
+        for food in foods:
+            if food in food_images:
+                this_image = Image.open(food_images[food]).convert("RGBA")
+                this_image = this_image.resize((75, 100))
+
+                fridge_image.paste(this_image, (150, 200), this_image)
+    st.image(fridge_image, width = 500)
+
+
+
+    #adding the images into the frdige if we have that curatin image
+
+
 

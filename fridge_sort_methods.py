@@ -30,13 +30,13 @@ def sort_food(food_list, fridge_assortment):
         sorted_bins[x] = []
 
     for food in food_list:
-        # food_lower = food.lower()
+        food_lower = food.lower()
         placed = False
 
         # figuring out what kind of food it is
         food_category = None
         for category, buzzwords in Food_Definition.items():
-            if any(keyword in food for keyword in buzzwords):
+            if any(keyword in food_lower for keyword in buzzwords):
                 food_category = category
                 break
 
