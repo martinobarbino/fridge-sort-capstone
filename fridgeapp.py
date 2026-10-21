@@ -72,8 +72,6 @@ food_images = {
 st.title("This is your Fridge")
 st.image("images/Fridge_Freezer.jpg", width = 500)
 
-#headers
-st.markdown("<h1 style='text-align: center; color: white;'>Welcome to Fridge Sorter</h1>", unsafe_allow_html=True)
 
 
 #food catalog
