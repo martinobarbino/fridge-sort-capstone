@@ -64,7 +64,32 @@ st.markdown(
 
 # Image dictionary to keep all the different food options
 food_images = {
-    "Milk": "images/Milk.png"
+    "Milk": "images/Milk.png",
+    "Apple": "images/Apple.png",
+    "Banana": "images/Banana.png",
+    "Carrot": "images/Carrot.png",
+    "Lettuce": "images/Lettuce.png",
+    "Spinach": "images/Spinach.png",
+    "Grapes": "images/Grapes.png",
+    "Cheese": "images/Cheese.png",
+    "Yogurt": "images/Yogurt.png",
+    "Chicken": "images/Chicken.png",
+    "Beef": "images/Beef.png",
+    "Pork": "images/Bacon.png",
+    "Fish": "images/Fish.png",
+    "Tukey": "images/Turkey.png",
+    "Rice": "images/Rice.png",
+    "Beans": "images/Beans.png",
+    "Ketchup": "images/Ketchup.png",
+    "Mustard": "images/Mustard.png",
+    "Pizza": "images/Pizza.png",
+    "Ice Cream": "images/Ice_Cream.png",
+    "Leftovers": "images/Leftovers.png",
+    "Salad": "images/Salad.png",
+    "Bread": "images/Bread.png",
+    "Bagels": "images/Bagels.png",
+    "Orange-juice": "images/Orange-juice.png",
+    "Lemonade": "images/Lemonade.png"
 }
 
 
@@ -76,11 +101,15 @@ st.image("images/Fridge_Freezer.jpg", width = 500)
 
 #food catalog
 food_sections = {
-    "Fruits": [],
-    "Vegetables": ["Carrots", "Broccoli", "Onions"],
-    "Dairy": ["Milk", "Cheese"],
-    "Meat": ["Chicken", "Beef", "Pork"],
-    "Grains": ["Rice", "Beans",],
+    "Produce": ["Apple", "Banana", "Carrot", "Lettuce", "Spinach", "Grapes"],
+    "Dairy": ["Milk", "Cheese", "Yogurt"],
+    "Meat": ["Chicken", "Beef", "Pork", "Fish", "Turkey"],
+    "Grains": ["Rice", "Beans"],
+    "Condiments": ["Ketchup", "Mustard", "Sauce"],
+    "frozen": {"Pizza", "Ice Cream"},
+    "Ready-to-eat": {"Leftovers", "Salad"},
+    "bread": {"Bread", "Bagels"},
+    "drinks": {"Orange-juice", "Lemonade"}
 }
 
 food_items = {}

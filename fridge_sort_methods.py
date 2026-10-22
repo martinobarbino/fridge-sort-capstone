@@ -1,12 +1,12 @@
 # Sorting food into bins
 Food_Definition = {
-    "dairy": {"milk", "cheese", "yogurt", "cream"},
+    "dairy": {"milk", "cheese", "yogurt"},
     "produce": {"apple", "banana", "carrot", "lettuce", "spinach", "grapes"},
     "meat": {"chicken", "beef", "pork", "fish", "turkey"},
     "condiments": {"ketchup", "mustard", "sauce"},
-    "frozen": {"pizza", "ice cream", "veggies"},
+    "frozen": {"pizza", "ice cream"},
     "ready-to-eat": {"leftovers", "salad", "microwave"},
-    "bread": {"bread", "bagels", "crossiant", "english muffins"},
+    "bread": {"bread", "bagels"},
     "drinks": {"orange-juice", "lemonade"},
     "other": [] #all other foods
 }
