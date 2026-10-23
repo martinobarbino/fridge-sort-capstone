@@ -1,12 +1,12 @@
 # Sorting food into bins
 Food_Definition = {
-    "dairy": {"milk", "cheese", "yogurt", "cream"},
+    "dairy": {"milk", "cheese", "yogurt"},
     "produce": {"apple", "banana", "carrot", "lettuce", "spinach", "grapes"},
     "meat": {"chicken", "beef", "pork", "fish", "turkey"},
     "condiments": {"ketchup", "mustard", "sauce"},
-    "frozen": {"pizza", "ice cream", "veggies"},
+    "frozen": {"pizza", "ice cream"},
     "ready-to-eat": {"leftovers", "salad", "microwave"},
-    "bread": {"bread", "bagels", "crossiant", "english muffins"},
+    "bread": {"bread", "bagels"},
     "drinks": {"orange-juice", "lemonade"},
     "other": [] #all other foods
 }
@@ -30,13 +30,13 @@ def sort_food(food_list, fridge_assortment):
         sorted_bins[x] = []
 
     for food in food_list:
-        # food_lower = food.lower()
+        food_lower = food.lower()
         placed = False
 
         # figuring out what kind of food it is
         food_category = None
         for category, buzzwords in Food_Definition.items():
-            if any(keyword in food for keyword in buzzwords):
+            if any(keyword in food_lower for keyword in buzzwords):
                 food_category = category
                 break
 
