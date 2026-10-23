@@ -2,6 +2,7 @@ import streamlit as st
 
 from fridge_sort_methods import sort_food, Fridge_Layout
 from PIL import Image
+from pathlib import Path
 
 st.set_page_config(page_title="Fridge Sorter")
 
@@ -94,8 +95,7 @@ food_images = {
 
 
 #making title and first image of their fridge
-st.title("This is your Fridge")
-st.image("images/Fridge_Freezer.jpg", width = 500)
+st.title("Fridge Friends Sorting")
 
 
 
@@ -127,40 +127,83 @@ for category, items in food_sections.items():
 
 st.divider()
 
-#preview user's items
-#if st.button("Preview Items"):
-
- #   st.subheader("Your Items")
-
-  #  for item, quantity in food_items.items():
-   #     st.write(f"**{item}:** {quantity}")
 
 
-fridge_image = Image.open("images/Fridge_Freezer.jpg").convert("RGBA")
+# Creating the the fidge image with assorted shelves
+def create_fridge_image(sorted_food):
+    image_folder = Path(__file__).parent / "images"
+
+    fridge = Image.open(
+        image_folder / "Fridge_Freezer.jpg"
+    ).convert("RGBA")
+
+    fridge = fridge.resize((600, 800))
+
+    positions = {
+        "top_shelf": (200, 85),
+        "middle_shelf": (200, 150),
+        "bottom_shelf": (200, 290),
+        "drawer": (200, 375),
+        "freezer": (150, 50),
+        "door": (450, 300)
+    }
+
+    for section, foods in sorted_food.items():
+        if section not in positions:
+            continue
+
+        x, y = positions[section]
+
+        for food in foods:
+            food_path = image_folder / f"{food}.png"
+
+            if not food_path.exists():
+                continue
+
+            food_image = Image.open(food_path).convert("RGBA")
+            food_image.thumbnail((80, 80))
+
+            fridge.alpha_composite(food_image, (x, y))
+
+            x += 60
+
+    return fridge
+
+    
+
+    
+
+
+
 # Creating a button to incorporate the back end sorting method
 if st.button("Sort Your Food"):
     sorted_food = sort_food(food_items, Fridge_Layout)
 
 
     st.subheader("Your sorted Items")
+
+    fridge_image = create_fridge_image(sorted_food)
+
+    st.image(fridge_image, width = 500)
+
+
     #st.write(sorted_food)
     #for section, foods in sorted_food.items():
         #st.subheader(section)
 
-    fridge_image = Image.open("images/Fridge_Freezer.jpg").convert("RGBA")
+    # fridge_image = Image.open("images/Fridge_Freezer.jpg").convert("RGBA")
 
-    for section, foods in sorted_food.items():
-        for food in foods:
-            if food in food_images:
-                this_image = Image.open(food_images[food]).convert("RGBA")
-                this_image = this_image.resize((75, 100))
+    # for section, foods in sorted_food.items():
+    #     for food in foods:
+    #         if food in food_images:
+    #             this_image = Image.open(food_images[food]).convert("RGBA")
+    #             this_image = this_image.resize((75, 100))
 
-                fridge_image.paste(this_image, (150, 200), this_image)
-    st.image(fridge_image, width = 500)
+    #             fridge_image.paste(this_image, (150, 200), this_image)
+    # st.image(fridge_image, width = 500)
 
+    
 
-
-    #adding the images into the frdige if we have that curatin image
 
 
 
