@@ -5,7 +5,7 @@ st.set_page_config(page_title="Fridge Sorter")
 
 st.markdown("<h1 style='text-align: center; color: white;'>Fridge Sorter</h1>", unsafe_allow_html=True)
 
-page = st.sidebar.selectbox("Go to", ["Your Food Catalog", "Your Fridge" ])
+page = st.sidebar.selectbox("Go to", ["Your Fridge Items", "Your Fridge" ])
 
 food_sections = {
     "Fruits": ["Apples", "Bananas", "Oranges", "Grapes", "Berries", "Pineapple", "Mango", "Peach", "Plum", "Watermelon"],
@@ -26,7 +26,7 @@ def save_food_item(item):
         st.session_state.food_items.pop(item, None)
 
 
-if page == "Your Food Catalog":
+if page == "Your Fridge Items":
     for category, items in food_sections.items():
         with st.expander(category):
             for item in items:
@@ -73,3 +73,4 @@ if page == "Your Food Catalog":
             st.write(f"**{item}:** {quantity}")
 else:
     show_fridge()
+    
