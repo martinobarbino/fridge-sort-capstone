@@ -135,7 +135,7 @@ st.markdown(
 st.markdown(
     """
     <div class="top-navbar">
-        <span>University of St. Thomas</span>
+        <span>University of St. Thomas Sustainability</span>
         <span>Fridge Sort Application</span>
     </div>
     """,
@@ -149,9 +149,9 @@ st.markdown(
             University of St. Thomas
         </div>
         <div class="nav-links">
-            <span>Home</span>
-            <span>About</span>
-            <span>Fridge Sort</span>
+            <a href = "https://www.stthomas.edu/about/sustainability/" target = "_blank">
+                Sustainability
+            </a>
         </div>
     </div>
     """,
@@ -162,8 +162,8 @@ st.markdown(
     """
     <div class="hero-banner">
         <div class="hero-content">
-            <h1>Fridge Sort</h1>
-            <p>Organize your fridge. Reduce food waste.</p>
+            <h1>Fridge Fridge, Sorting</h1>
+            <p>Organize your fridge. Try and reduce food waste.</p>
         </div>
     </div>
     """,
