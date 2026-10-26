@@ -48,8 +48,8 @@ def create_fridge_image(sorted_food):
         "middle_shelf": (200, 150),
         "bottom_shelf": (200, 290),
         "drawer": (200, 375),
-        "freezer": (150, 50),
-        "door": (450, 300),
+        "freezer": (200, 500),
+        "door": (100, 100),
     }
 
     for section, foods in sorted_food.items():
@@ -68,7 +68,15 @@ def create_fridge_image(sorted_food):
             food_image = Image.open(food_path).convert("RGBA")
             food_image.thumbnail((80, 80))
             fridge.alpha_composite(food_image, (x, y))
-            x += 60
+
+            if section == "door":
+                if y > 260:
+                    y = 100
+                    x = 400
+                else:
+                    y += 50
+            else:
+                x += 60
 
     return fridge
 

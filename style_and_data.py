@@ -3,46 +3,173 @@ import streamlit as st
 
 #######Style
 def styles():
+
+
+
+
+
+    
+    st.markdown(
+    """
+    <style>
+    /* White Background */
+    .stApp {
+        background-color: white;
+        color: #510C76;
+    }
+
+    /* Purple Navigation Bar */
+    .top-navbar {
+        background-color: #510C76;
+        color: white;
+        padding: 18px 35px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 16px;
+        font-weight: 500;
+    }
+
+    /* Reduce Streamlit default spacing */
+    .block-container {
+        padding-top: 0rem;
+        max-width: 100%;
+    }
+
+    /* Black Buttons */
+    div.stButton > button {
+        background-color: black;
+        color: white;
+        border: 2px solid white;
+        border-radius: 10px;
+    }
+
+    /* Button Hover */
+    div.stButton > button:hover {
+        background-color: #333333;
+        color: white;
+        border-color: white;
+    }
+
+    /* Make Food Labels Dark */
+    div[data-testid="stWidgetLabel"],
+    div[data-testid="stWidgetLabel"] p,
+    div[data-testid="stNumberInput"] label,
+    div[data-testid="stNumberInput"] label p {
+        color: #510C76 !important;
+    }
+
+    /* Make Expander Headings Purple */
+    div[data-testid="stExpander"] summary,
+    div[data-testid="stExpander"] summary p {
+        color: #510C76 !important;
+    }
+
+    /* General Text */
+    .stMarkdown p {
+        color: #510C76;
+    }
+
+    /* White Navigation Bar */
+    .main-navbar {
+        background-color: white;
+        padding: 25px 35px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid #ddd;
+    }
+
+    .logo-text {
+        color: #510C76;
+        font-size: 24px;
+        font-weight: bold;
+    }
+
+    .nav-links {
+        display: flex;
+        gap: 35px;
+        color: #510C76;
+        font-size: 17px;
+        font-weight: 600;
+    }
+
+    /* Large Banner */
+    .hero-banner {
+        background-image:
+            linear-gradient(
+                90deg,
+                rgba(81, 12, 118, 0.9) 0%,
+                rgba(81, 12, 118, 0.65) 45%,
+                rgba(81, 12, 118, 0) 100%
+            );
+
+        background-size: cover;
+        background-position: center;
+        height: 400px;
+        display: flex;
+        align-items: center;
+        padding: 50px;
+    }
+
+    .hero-content h1 {
+        color: white;
+        font-size: 65px;
+        font-weight: 400;
+    }
+
+    .hero-content p {
+        color: white;
+        font-size: 22px;
+    }
+
+    </style>
+    """,
+    unsafe_allow_html=True
+    )
+
+    #CSS style
+        # Purple Navigation Bar
     st.markdown(
         """
-        <style>
-        .stApp {
-            background-color: #510C76;
-            color: white;
-        }
-
-        div.stButton > button {
-            background-color: black;
-            color: white;
-            border: 2px solid white;
-            border-radius: 10px;
-        }
-
-        div.stButton > button:hover {
-            background-color: #333333;
-            color: white;
-            border-color: white;
-        }
-
-        div[data-testid="stWidgetLabel"],
-        div[data-testid="stWidgetLabel"] p,
-        div[data-testid="stNumberInput"] label,
-        div[data-testid="stNumberInput"] label p {
-            color: white !important;
-        }
-
-        div[data-testid="stExpander"] summary,
-        div[data-testid="stExpander"] summary p {
-            color: white !important;
-        }
-
-        .stMarkdown p {
-            color: white;
-        }
-        </style>
+        <div class="top-navbar">
+            <span>University of St. Thomas Sustainability</span>
+            <span>Fridge Sort Application</span>
+        </div>
         """,
-        unsafe_allow_html=True,
+        unsafe_allow_html=True
     )
+
+    st.markdown(
+        """
+        <div class="main-navbar">
+            <div class="logo-text">
+                University of St. Thomas
+            </div>
+            <div class="nav-links">
+                <a href = "https://www.stthomas.edu/about/sustainability/" target = "_blank">
+                    Sustainability
+                </a>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
+
+    st.markdown(
+        """
+        <div class="hero-banner">
+            <div class="hero-content">
+                <h1>Fridge Friends, Sorting</h1>
+                <p>Organize your fridge. Try and reduce food waste.</p>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
+    
+
+##################################
 
 
 ##################################
@@ -55,7 +182,7 @@ food_sections = {
     "Dairy": ["Milk", "Cheese", "Yogurt"],
     "Meat": ["Chicken", "Beef", "Pork", "Fish", "Turkey"],
     "Grains": ["Rice", "Beans"],
-    "Condiments": ["Ketchup", "Mustard", "Sauce"],
+    "Condiments": ["Ketchup", "Mustard"],
     "Frozen": ["Pizza", "Ice Cream"],
     "Ready-to-eat": ["Leftovers", "Salad"],
     "Bread": ["Bread", "Bagels"],

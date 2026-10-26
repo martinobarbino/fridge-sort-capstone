@@ -1,1 +1,7 @@
+# Ignoring the pycache files python generates
 /__pycache__
+*.pyc
+*.python
+
+.venv/
+venv/
