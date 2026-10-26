@@ -162,7 +162,7 @@ st.markdown(
     """
     <div class="hero-banner">
         <div class="hero-content">
-            <h1>Fridge Fridge, Sorting</h1>
+            <h1>Fridge Friends, Sorting</h1>
             <p>Organize your fridge. Try and reduce food waste.</p>
         </div>
     </div>
@@ -208,8 +208,6 @@ st.markdown(
 # }
 
 
-#making title and first image of their fridge
-st.title("Fridge Friends Sorting")
 
 
 
