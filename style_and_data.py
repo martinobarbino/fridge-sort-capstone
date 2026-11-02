@@ -167,6 +167,17 @@ def styles():
         """,
         unsafe_allow_html=True
     )
+
+    st.text_input(
+        """
+        <style>
+        .stTextInput > div > div >input {
+            max-width: 150px !important;
+        }
+        </style>
+        """,
+        unsafe_allow_html=True
+    )
     
 
 ##################################
@@ -220,6 +231,15 @@ food_images = {
     "Bagels": "images/Bagels.png",
     "Orange-juice": "images/Orange-juice.png",
     "Lemonade": "images/Lemonde.png",
+    "Butter": "images/Butter.png",
+    ""
+
+    ##################Ready-To-Eat###################
+    "Burger": "images/Burger.png",
+    
+
+
+
 }
 
 
