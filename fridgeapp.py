@@ -42,6 +42,8 @@ def create_fridge_image(sorted_food):
     else:
         fridge = Image.open(image_folder / "Fridge_Freezer.jpg").convert("RGBA")
 
+
+
     fridge = fridge.resize((600, 800))
     positions = {
         "top_shelf": (200, 85),
@@ -192,3 +194,8 @@ with st.expander("Misc"):
                 st.session_state.food_items.get(misc_name, 0) + misc_quantity
             )
             st.session_state.show_sorted_fridge = False
+
+
+    
+
+    

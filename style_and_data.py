@@ -178,15 +178,15 @@ def styles():
 
 #food catalog
 food_sections = {
-    "Produce": ["Apple", "Banana", "Carrot", "Lettuce", "Spinach", "Grapes"],
+    "Produce": ["Apple", "Carrot", "Lettuce", "Spinach", "Grapes"],
     "Dairy": ["Milk", "Cheese", "Yogurt"],
     "Meat": ["Chicken", "Beef", "Pork", "Fish", "Turkey"],
     "Grains": ["Rice", "Beans"],
     "Condiments": ["Ketchup", "Mustard"],
     "Frozen": ["Pizza", "Ice Cream"],
     "Ready-to-eat": ["Leftovers", "Salad"],
-    "Bread": ["Bread", "Bagels"],
     "Drinks": ["Orange-juice", "Lemonade"],
+    "Pantry": ["Banana", "Tomato", "Garlic", "Bread"]
 }
 
 
