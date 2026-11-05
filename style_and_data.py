@@ -226,7 +226,7 @@ food_images = {
 
 #Fridge image dictionary
 fridge_images = {
-    "Mini Fridge": "Base_Fridge_Image.jpg",
-    "Mini Fridge with Freezer": "Base_Fridge_Freezer.jpg",
+    "Mini Fridge": "Mini_Fridge.jpeg",
+    "Mini Fridge with Freezer": "Mini_Fridge_Freezer.jpeg",
     "Standard Fridge": "Fridge_Freezer.jpg",
 }
