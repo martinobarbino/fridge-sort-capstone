@@ -11,10 +11,6 @@ from style_and_data import styles, food_images, food_sections
 st.set_page_config(page_title="Fridge Sorter")
 styles()
 
-#making title and first image of their fridge
-st.title("Fridge Friends Sorting")
-
-
 
 #current state of the food items and fridge
 if "food_items" not in st.session_state:
@@ -94,7 +90,7 @@ preview_column, sort_column, clear_column = st.columns(3)
 preview_clicked = preview_column.button("Preview Items", use_container_width=True)
 sort_clicked = sort_column.button("Sort Your Food", use_container_width=True)
 clear_clicked = clear_column.button("Clear Items", use_container_width=True)
-pantry_clicked = pantry_column.button("Pantry Items", use_containter_width=True)
+#pantry_clicked = pantry_column.button("Pantry Items", use_containter_width=True)
 
 if preview_clicked:
     st.subheader("Your Items")

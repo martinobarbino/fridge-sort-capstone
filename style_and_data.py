@@ -1,14 +1,13 @@
 import streamlit as st
+from pathlib import Path
 
+
+image_folder = Path(__file__).parent / "images"
+image_path = image_folder / "banner.jpg"
 
 #######Style
 def styles():
 
-
-
-
-
-    
     st.markdown(
     """
     <style>
@@ -96,14 +95,6 @@ def styles():
 
     /* Large Banner */
     .hero-banner {
-        background-image:
-            linear-gradient(
-                90deg,
-                rgba(81, 12, 118, 0.9) 0%,
-                rgba(81, 12, 118, 0.65) 45%,
-                rgba(81, 12, 118, 0) 100%
-            );
-
         background-size: cover;
         background-position: center;
         height: 400px;
@@ -156,34 +147,31 @@ def styles():
         unsafe_allow_html=True
     )
 
+    st.image(image_path)
+
     st.markdown(
-        """
-        <div class="hero-banner">
-            <div class="hero-content">
-                <h1>Fridge Friends, Sorting</h1>
-                <p>Organize your fridge. Try and reduce food waste.</p>
+        """ 
+        </style>
+        <div class = "image-container">
+            <div class = "overlay-text"> Organize your fridge. Try and reduce food waste
             </div>
+
         </div>
         """,
         unsafe_allow_html=True
     )
 
-    st.text_input(
-        """
-        <style>
-        .stTextInput > div > div >input {
-            max-width: 150px !important;
-        }
-        </style>
-        """,
-        unsafe_allow_html=True
-    )
     
 
 ##################################
 
 
 ##################################
+
+#images for front-end
+front_images = {
+    "Banner": "banner.jpg"
+}
 
 
 
