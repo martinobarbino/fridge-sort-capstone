@@ -1,25 +1,25 @@
 # Sorting food into bins
-Food_Definition = {
-    "dairy": {"milk", "cheese", "yogurt"},
-    "produce": {"apple", "banana", "carrot", "lettuce", "spinach", "grapes"},
-    "meat": {"chicken", "beef", "pork", "fish", "turkey"},
-    "condiments": {"ketchup", "mustard", "sauce"},
-    "frozen": {"pizza", "ice cream"},
-    "ready-to-eat": {"leftovers", "salad", "microwave"},
-    "bread": {"bread", "bagels"},
-    "drinks": {"orange-juice", "lemonade"},
-    "other": [] #all other foods
-}
+# Food_Definition = {
+#     "dairy": {"milk", "cheese", "yogurt"},
+#     "produce": {"apple", "banana", "carrot", "lettuce", "spinach", "grapes"},
+#     "meat": {"chicken", "beef", "pork", "fish", "turkey"},
+#     "condiments": {"ketchup", "mustard", "sauce"},
+#     "frozen": {"pizza", "ice cream"},
+#     "ready-to-eat": {"leftovers", "salad", "microwave"},
+#     "bread": {"bread", "bagels"},
+#     "drinks": {"orange-juice", "lemonade"},
+#     "other": [] #all other foods
+# }
 
 # Fridge Layout
 Fridge_Layout = {
-    "top_shelf": {"ready-to-eat"},
-    "middle_shelf": {"dairy"},
-    "bottom_shelf": {"meat", },
-    "drawer": {"produce"},
-    "freezer": {"frozen"},
-    "door": {"condiments", "drinks"},
-    "outside": {"bread"},
+    "top_shelf": {"leftovers", "salad", "cheese", "butter" },
+    "middle_shelf": {"chicken", "burger", "turkey", "fish", "hotdog"},
+    "bottom_shelf": {"eggs", "milk", "raw chicken", "raw fish", "raw turkey", "beef"},
+    "drawer": {"apple", "carrot", "lettuce", "spinach", "grapes", "lemon"},
+    "freezer": {"pizza", "ice cream"},
+    "door": {"ketchup", "mustard", "orange-juice", "lemonade"},
+    "pantry": {"bread", "banana", "tomato", "garlic", "bagels"},
     "misc": set() # all other food 
 }
 
