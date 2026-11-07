@@ -50,3 +50,35 @@ def show_fridge(fridge_image=None):
 
         image = Image.open(selected_image).convert("RGBA").resize((600, 800))
         st.image(image, caption=fridge_type, width=500)
+
+
+# Shows pantry image with sorted food next to the fridge
+def show_pantry(pantry_image=None):
+
+    st.subheader("Your Pantry")
+
+    image_folder = Path(__file__).parent / "images"
+    selected_image = image_folder / "Pantry.png"
+
+    if pantry_image is not None:
+        st.image(
+            pantry_image,
+            caption="Pantry",
+            width=500
+        )
+
+    else:
+        if not selected_image.is_file():
+            st.warning(
+                "Add images/Pantry.png to display the pantry."
+            )
+            return
+
+        image = Image.open(selected_image).convert("RGBA")
+        image = image.resize((600, 800))
+
+        st.image(
+            image,
+            caption="Pantry",
+            width=500
+        )
