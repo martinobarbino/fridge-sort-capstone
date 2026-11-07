@@ -128,8 +128,11 @@ def create_pantry_image(sorted_foods):
         food_image.thumbnail((80, 80))
 
         pantry.alpha_composite(food_image, (x, y))
-
-        X += 70
+        if x > 350:
+            y += 200
+            x = 150
+        else :
+            x += 70
     #place those specified foods into the pantry image
 
     #return final pantry image
