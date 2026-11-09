@@ -1,13 +1,14 @@
 import streamlit as st
-from pathlib import Path
 
-
-image_folder = Path(__file__).parent / "images"
-image_path = image_folder / "banner.jpg"
 
 #######Style
 def styles():
 
+
+
+
+
+    
     st.markdown(
     """
     <style>
@@ -165,15 +166,13 @@ def styles():
         unsafe_allow_html=True
     )
 
-    st.image(image_path)
-
     st.markdown(
-        """ 
-        </style>
-        <div class = "image-container">
-            <div class = "overlay-text"> Organize your fridge. Try and reduce food waste
+        """
+        <div class="hero-banner">
+            <div class="hero-content">
+                <h1>Fridge Friends, Sorting</h1>
+                <p>Organize your fridge. Try and reduce food waste.</p>
             </div>
-
         </div>
         """,
         unsafe_allow_html=True
@@ -184,11 +183,6 @@ def styles():
 
 
 ##################################
-
-#images for front-end
-front_images = {
-    "Banner": "banner.jpg"
-}
 
 
 
