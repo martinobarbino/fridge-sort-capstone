@@ -96,31 +96,41 @@ def styles():
 
     /* Large Banner */
     .hero-banner {
+        position: relative;
         background-image:
             linear-gradient(
                 90deg,
-                rgba(81, 12, 118, 0.9) 0%,
-                rgba(81, 12, 118, 0.65) 45%,
-                rgba(81, 12, 118, 0) 100%
-            );
-
+                rgba(81, 12, 118, 0.82) 0%,
+                rgba(81, 12, 118, 0.68) 45%,
+                rgba(81, 12, 118, 0.25) 100%
+            ),
+            url("https://www.stthomas.edu/_media-library/_images/about/1920x1080/stewardship-garden-students.jpg");
         background-size: cover;
         background-position: center;
-        height: 400px;
+        background-repeat: no-repeat;
+        min-height: 400px;
         display: flex;
         align-items: center;
         padding: 50px;
+        overflow: hidden;
+    }
+
+    .hero-content {
+        position: relative;
+        z-index: 1;
     }
 
     .hero-content h1 {
         color: white;
         font-size: 65px;
         font-weight: 400;
+        margin: 0;
     }
 
     .hero-content p {
         color: white;
         font-size: 22px;
+        margin-top: 10px;
     }
 
     </style>
@@ -164,17 +174,6 @@ def styles():
                 <p>Organize your fridge. Try and reduce food waste.</p>
             </div>
         </div>
-        """,
-        unsafe_allow_html=True
-    )
-
-    st.text_input(
-        """
-        <style>
-        .stTextInput > div > div >input {
-            max-width: 150px !important;
-        }
-        </style>
         """,
         unsafe_allow_html=True
     )
