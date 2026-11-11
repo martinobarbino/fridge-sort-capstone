@@ -175,16 +175,19 @@ def styles():
 
 #food catalog
 food_sections = {
-    "Produce": ["Apple", "Carrot", "Lettuce", "Spinach", "Grapes"],
-    "Dairy": ["Milk", "Cheese", "Yogurt"],
-    "Meat": ["Chicken", "Beef", "Pork", "Fish", "Turkey"],
+    "Produce": ["Apple", "Carrot", "Lettuce", "Spinach", "Grapes", 
+                "Watermelon", "Orange", "Lemon"],
+    "Dairy": ["Milk", "Cheese", "Yogurt", "Butter"],
+    "Protien": ["Chicken", "Burger", "Pork", "Fish", "Turkey", "Eggs", 
+                "Raw Fish", "Raw Turkey", "Ground Beef", "Hotdog"],
     "Grains": ["Rice", "Beans"],
     "Condiments": ["Ketchup", "Mustard"],
     "Frozen": ["Pizza", "Ice Cream"],
     "Ready-to-eat": ["Leftovers", "Salad"],
     "Drinks": ["Orange-juice", "Lemonade"],
-    "Pantry": ["Banana", "Tomato", "Garlic", "Bread"]
+    "Pantry": ["Banana", "Tomato", "Garlic", "Bread", "Bagels"]
 }
+
 
 
 
@@ -210,21 +213,27 @@ food_images = {
     "Ketchup": "images/Ketchup.png",
     "Mustard": "images/Mustard.png",
     "Pizza": "images/Pizza.png",
-    "Ice Cream": "images/Ice_Cream.png",
+    "Ice Cream": "images/Ice Cream.png",
     "Leftovers": "images/Leftovers.png",
     "Salad": "images/Salad.png",
     "Bread": "images/Bread.png",
     "Bagels": "images/Bagels.png",
     "Orange-juice": "images/Orange-juice.png",
-    "Lemonade": "images/Lemonde.png",
+    "Lemonade": "images/Lemonade.png",
+    "Hotdog": "images/Hotdog.png",
     "Butter": "images/Butter.png",
-    ""
-
-    ##################Ready-To-Eat###################
+    "Watermelon": "images/Watermelon.png",
     "Burger": "images/Burger.png",
-    
-
-
+    "Bacon": "images/Bacon.png",
+    "Eggs": "images/Eggs.png",
+    "Raw Chicken": "images/Raw Chicken.png",
+    "Raw Fish": "images/Raw Fish.png",
+    "Raw Turkey": "images/Raw Turkey.png",
+    "Ground Beef": "images/Ground Beef.png",
+    "Orange": "images/Orange.png",
+    "Lemon": "images/Lemon.png",
+    "Tomato": "images/Tomato.png",
+    "Garlic": "images/Garlic.png",
 
 }
 
