@@ -11,10 +11,6 @@ from style_and_data import styles, food_images, food_sections
 st.set_page_config(page_title="Fridge Sorter")
 styles()
 
-#making title and first image of their fridge
-st.title("Fridge Friends Sorting")
-
-
 
 #current state of the food items and fridge
 if "food_items" not in st.session_state:
@@ -95,6 +91,7 @@ preview_clicked = preview_column.button("Preview Items", use_container_width=Tru
 sort_clicked = sort_column.button("Sort Your Food", use_container_width=True)
 clear_clicked = clear_column.button("Clear Items", use_container_width=True)
 
+
 if preview_clicked:
     st.subheader("Your Items")
     if st.session_state.food_items:
@@ -123,7 +120,7 @@ st.divider()
 
 #adding in their food items
 st.subheader("What kind of food do you put in your Fridge?")
-food_search = st.text_input("Search foods", placeholder="Search here")
+food_search = st.text_input("Search foods", placeholder="Search here",)
 search_term = food_search.strip().casefold()
 
 #search filter
@@ -139,7 +136,7 @@ for category, items in food_sections.items():
             visible_sections[category] = matching_items
 
 if visible_sections:
-    category_columns = st.columns(3)
+    category_columns = st.columns(5)
     for index, (category, items) in enumerate(visible_sections.items()):
         with category_columns[index % len(category_columns)].expander(category):
             for item in items:
