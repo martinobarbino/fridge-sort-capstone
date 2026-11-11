@@ -8,7 +8,6 @@ from style_and_data import styles, food_images, food_sections
 
 
 #Title page
-st.set_page_config(page_title="Fridge Sorter")
 styles()
 
 
