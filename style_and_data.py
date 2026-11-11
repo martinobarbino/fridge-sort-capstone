@@ -1,5 +1,6 @@
 import streamlit as st
 
+icon = "images/logo.jpeg"
 
 #######Style
 def styles():
@@ -125,6 +126,7 @@ def styles():
     """,
     unsafe_allow_html=True
     )
+    st.set_page_config(page_title="Fridge Sorter", page_icon = icon)
 
     # Purple Navigation Bar
     st.markdown(
@@ -141,6 +143,7 @@ def styles():
         """
         <div class="main-navbar">
             <div class="logo-text">
+                <img src = "https://th.bing.com/th/id/ODF.S7NFhRJUuuRBRcXcqGTn5A?w=32&h=32&qlt=90&pcl=fffffa&o=6&pid=1.2">
                 University of St. Thomas
             </div>
             <div class="nav-links">
@@ -178,7 +181,7 @@ food_sections = {
     "Produce": ["Apple", "Carrot", "Lettuce", "Spinach", "Grapes", 
                 "Watermelon", "Orange", "Lemon"],
     "Dairy": ["Milk", "Cheese", "Yogurt", "Butter"],
-    "Protien": ["Chicken", "Burger", "Pork", "Fish", "Turkey", "Eggs", 
+    "Protein": ["Chicken", "Burger", "Pork", "Fish", "Turkey", "Eggs", 
                 "Raw Fish", "Raw Turkey", "Ground Beef", "Hotdog"],
     "Grains": ["Rice", "Beans"],
     "Condiments": ["Ketchup", "Mustard"],
