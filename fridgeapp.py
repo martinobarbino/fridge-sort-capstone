@@ -1,19 +1,15 @@
 import streamlit as st
 
-from fridge_sort_methods import sort_food, Fridge_Layout
+from fridge_sort_methods import sort_food
 from PIL import Image
 from pathlib import Path
-from fridgesetup import get_selected_fridge_image_path, show_fridge
+from fridgesetup import get_selected_fridge_image_path, show_fridge, show_pantry
 from style_and_data import styles, food_images, food_sections
 
 
 #Title page
 st.set_page_config(page_title="Fridge Sorter")
 styles()
-
-#making title and first image of their fridge
-st.title("Fridge Friends Sorting")
-
 
 
 #current state of the food items and fridge
@@ -34,15 +30,17 @@ def save_food_item(item):
 
 
 # Creating the the fidge image with assorted shelves
+
 def create_fridge_image(sorted_food):
     image_folder = Path(__file__).parent / "images"
     selected_fridge_image = get_selected_fridge_image_path()
+
     if selected_fridge_image.is_file():
         fridge = Image.open(selected_fridge_image).convert("RGBA")
     else:
-        fridge = Image.open(image_folder / "Fridge_Freezer.jpg").convert("RGBA")
-
-
+        fridge = Image.open(
+            image_folder / "Fridge_Freezer.jpg"
+        ).convert("RGBA")
 
     fridge = fridge.resize((600, 800))
 
@@ -75,21 +73,31 @@ def create_fridge_image(sorted_food):
             "door": (100, 100),
         }
 
+    # Make image names case-insensitive
+    image_lookup = {
+        name.strip().casefold(): path
+        for name, path in food_images.items()
+    }
+
     for section, foods in sorted_food.items():
+
         if section not in positions:
             continue
 
         x, y = positions[section]
+
         for food in foods:
-            image_path = food_images.get(food)
-            if image_path is None:
-                continue
+            food_name = food.strip().casefold()
+
+            image_path = image_lookup.get(food_name)
+
+
             food_path = image_folder / Path(image_path).name
-            if not food_path.is_file():
-                continue
+
 
             food_image = Image.open(food_path).convert("RGBA")
             food_image.thumbnail((80, 80))
+
             fridge.alpha_composite(food_image, (x, y))
 
             if section == "door":
@@ -108,18 +116,75 @@ def create_fridge_image(sorted_food):
 
     return fridge
 
+# Create pantry image next to fridge image
+def create_pantry_image(sorted_foods):
+    #get the pantry image
+    image_folder = Path(__file__).parent / "images"
+    
+    pantry = Image.open(image_folder / "Pantry.png"
+    ).convert("RGBA")
+
+    pantry = pantry.resize((600, 800))
+
+    #create image base x and y to start placing images
+    x = 150
+    y = 120
+
+    #image lookup to get specific image from "images"
+    image_lookup = {
+        name.strip().casefold(): path
+        for name, path in food_images.items()
+    }
+
+    #get only pantry items
+    pantry_food = sorted_food.get("pantry", [])
+
+    #loop through food specificly in the "pantry section of the sorted food"
+    for food in pantry_food:
+        image_path = image_lookup.get(food.strip().casefold())
+
+        food_path = image_folder / Path(image_path).name
+
+        food_image = Image.open(food_path).convert("RGBA")
+        food_image.thumbnail((80, 80))
+
+        pantry.alpha_composite(food_image, (x, y))
+        if x > 350:
+            y += 200
+            x = 150
+        else :
+            x += 70
+    #place those specified foods into the pantry image
+
+    #return final pantry image
+    return pantry
+
 
 #button actions and style for preview, sort, and clear
 sorted_food = sort_food(
-    st.session_state.food_items if st.session_state.show_sorted_fridge else {},
-    Fridge_Layout,
+    st.session_state.food_items if st.session_state.show_sorted_fridge else {}
 )
-show_fridge(create_fridge_image(sorted_food))
+
+
+# Placeing the images of the fridge and pantr next to each other
+fridge_column, pantry_column = st.columns(
+    [1, 1],
+    gap="small"
+)
+
+# Display fridge on the left
+with fridge_column:
+    show_fridge(create_fridge_image(sorted_food))
+
+# Display pantry on the right
+with pantry_column:
+    show_pantry(create_pantry_image(sorted_food))
 
 preview_column, sort_column, clear_column = st.columns(3)
 preview_clicked = preview_column.button("Preview Items", use_container_width=True)
 sort_clicked = sort_column.button("Sort Your Food", use_container_width=True)
 clear_clicked = clear_column.button("Clear Items", use_container_width=True)
+
 
 if preview_clicked:
     st.subheader("Your Items")
@@ -149,7 +214,7 @@ st.divider()
 
 #adding in their food items
 st.subheader("What kind of food do you put in your Fridge?")
-food_search = st.text_input("Search foods", placeholder="Search here")
+food_search = st.text_input("Search foods", placeholder="Search here",)
 search_term = food_search.strip().casefold()
 
 #search filter
@@ -165,7 +230,7 @@ for category, items in food_sections.items():
             visible_sections[category] = matching_items
 
 if visible_sections:
-    category_columns = st.columns(3)
+    category_columns = st.columns(5)
     for index, (category, items) in enumerate(visible_sections.items()):
         with category_columns[index % len(category_columns)].expander(category):
             for item in items:
