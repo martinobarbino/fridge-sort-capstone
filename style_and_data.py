@@ -3,87 +3,44 @@ import streamlit as st
 
 #######Style
 def styles():
-
-
-
-
-
-    
     st.markdown(
     """
     <style>
-    /* White Background */
     .stApp {
-        background-color: white;
+        background-color: #fdfdfd;
         color: #510C76;
     }
 
-    /* Purple Navigation Bar */
+    .block-container {
+        padding-top: 0rem;
+        max-width: 100%;
+    }
+
     .top-navbar {
-        background-color: #510C76;
+        background: linear-gradient(90deg, #510C76 0%, #6a1a8c 100%);
         color: white;
         padding: 18px 35px;
         display: flex;
         justify-content: space-between;
         align-items: center;
         font-size: 16px;
-        font-weight: 500;
+        font-weight: 600;
+        box-shadow: 0 2px 10px rgba(81,12,118,0.15);
     }
 
-    /* Reduce Streamlit default spacing */
-    .block-container {
-        padding-top: 0rem;
-        max-width: 100%;
-    }
-
-    /* Black Buttons */
-    div.stButton > button {
-        background-color: black;
-        color: white;
-        border: 2px solid white;
-        border-radius: 10px;
-    }
-
-    /* Button Hover */
-    div.stButton > button:hover {
-        background-color: #333333;
-        color: white;
-        border-color: white;
-    }
-
-    /* Make Food Labels Dark */
-    div[data-testid="stWidgetLabel"],
-    div[data-testid="stWidgetLabel"] p,
-    div[data-testid="stNumberInput"] label,
-    div[data-testid="stNumberInput"] label p {
-        color: #510C76 !important;
-    }
-
-    /* Make Expander Headings Purple */
-    div[data-testid="stExpander"] summary,
-    div[data-testid="stExpander"] summary p {
-        color: #510C76 !important;
-    }
-
-    /* General Text */
-    .stMarkdown p {
-        color: #510C76;
-    }
-
-    /* White Navigation Bar */
     .main-navbar {
         background-color: white;
         padding: 25px 35px;
         display: flex;
         justify-content: space-between;
         align-items: center;
-        border-bottom: 1px solid #ddd;
+        border-bottom: 1px solid #e9e2ef;
     }
 
     .logo-text {
         color: #510C76;
         font-size: 24px;
-        font-weight: bold;
+        font-weight: 800;
     }
 
     .nav-links {
@@ -94,7 +51,11 @@ def styles():
         font-weight: 600;
     }
 
-    /* Large Banner */
+    .nav-links a {
+        color: #510C76;
+        text-decoration: none;
+    }
+
     .hero-banner {
         position: relative;
         background-image:
@@ -108,38 +69,69 @@ def styles():
         background-size: cover;
         background-position: center;
         background-repeat: no-repeat;
-        min-height: 400px;
+        min-height: 360px;
         display: flex;
         align-items: center;
         padding: 50px;
         overflow: hidden;
-    }
-
-    .hero-content {
-        position: relative;
-        z-index: 1;
+        border-radius: 0 0 16px 16px;
+        box-shadow: 0 6px 18px rgba(81,12,118,0.12);
     }
 
     .hero-content h1 {
         color: white;
-        font-size: 65px;
-        font-weight: 400;
+        font-size: clamp(2.3rem, 4vw, 4rem);
+        font-weight: 700;
         margin: 0;
+        line-height: 1.1;
     }
 
     .hero-content p {
         color: white;
-        font-size: 22px;
+        font-size: clamp(1rem, 1.6vw, 1.5rem);
         margin-top: 10px;
+        font-weight: 500;
     }
 
+    div.stButton > button {
+        background-color: #111111;
+        color: white;
+        border: 1px solid #111111;
+        border-radius: 10px;
+        font-weight: 600;
+        padding: 0.55rem 1rem;
+        transition: all 0.2s ease;
+    }
+
+    div.stButton > button:hover {
+        background-color: #2a2a2a;
+        border-color: #2a2a2a;
+        color: white;
+    }
+
+    div[data-testid="stWidgetLabel"],
+    div[data-testid="stWidgetLabel"] p,
+    div[data-testid="stNumberInput"] label,
+    div[data-testid="stNumberInput"] label p {
+        color: #510C76 !important;
+        font-weight: 600;
+    }
+
+    div[data-testid="stExpander"] summary,
+    div[data-testid="stExpander"] summary p {
+        color: #510C76 !important;
+        font-weight: 600;
+    }
+
+    .stMarkdown p {
+        color: #510C76;
+    }
     </style>
     """,
     unsafe_allow_html=True
     )
 
-    #CSS style
-        # Purple Navigation Bar
+    # Purple Navigation Bar
     st.markdown(
         """
         <div class="top-navbar">
@@ -170,8 +162,8 @@ def styles():
         """
         <div class="hero-banner">
             <div class="hero-content">
-                <h1>Fridge Friends, Sorting</h1>
-                <p>Organize your fridge. Try and reduce food waste.</p>
+                <h1 style="color: white; text-shadow: 0 2px 10px rgba(0,0,0,0.25);">Fridge Friends, Sorting</h1>
+                <p style="color: white; text-shadow: 0 2px 10px rgba(0,0,0,0.25);">Organize your fridge. Try and reduce food waste.</p>
             </div>
         </div>
         """,
