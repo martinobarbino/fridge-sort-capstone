@@ -2,7 +2,7 @@
 Team: Sean Marlow, Joshua Choi, Martin Miller
 Univeristy: Unviersity of St. Thomas
 
-# Porject overview
+# Project overview
 We at Fridge Freinds are developing a system in python for students or anyone who own a fridge to gain the knowledge of fridge orginization. Having user imput create the costume image for food storage for that specific user.
 
 # Features
