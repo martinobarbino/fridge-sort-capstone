@@ -44,14 +44,34 @@ def create_fridge_image(sorted_food):
 
     fridge = fridge.resize((600, 800))
 
-    positions = {
-        "top_shelf": (200, 85),
-        "middle_shelf": (200, 150),
-        "bottom_shelf": (200, 290),
-        "drawer": (200, 375),
-        "freezer": (200, 500),
-        "door": (100, 100),
-    }
+    #spots for the food on each fridge
+    fridge_type = st.session_state.get("fridge_type", "Mini Fridge")
+    if fridge_type == "Mini Fridge":
+        positions = {
+            "top_shelf": (80, 225),
+            "middle_shelf": (80, 325),
+            "bottom_shelf": (80, 415),
+            "drawer": (80, 545),
+            "door": (395, 155),
+        }
+    elif fridge_type == "Mini Fridge with Freezer":
+        positions = {
+            "top_shelf": (50, 230),
+            "middle_shelf": (50, 310),
+            "bottom_shelf": (50, 450),
+            "drawer": (50, 630),
+            "freezer": (105, 125),
+            "door": (365, 140),
+        }
+    else:
+        positions = {
+            "top_shelf": (200, 85),
+            "middle_shelf": (200, 150),
+            "bottom_shelf": (200, 290),
+            "drawer": (200, 375),
+            "freezer": (200, 500),
+            "door": (100, 100),
+        }
 
     # Make image names case-insensitive
     image_lookup = {
@@ -81,11 +101,16 @@ def create_fridge_image(sorted_food):
             fridge.alpha_composite(food_image, (x, y))
 
             if section == "door":
-                if y > 260:
+                #minis only have the door on the right
+                if fridge_type == "Standard Fridge" and y > 260:
                     y = 100
                     x = 400
                 else:
                     y += 50
+                    if fridge_type != "Standard Fridge":
+                        y += 40
+                        if y > 540:
+                            y = 540
             else:
                 x += 60
 
