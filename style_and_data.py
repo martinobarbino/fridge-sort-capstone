@@ -21,11 +21,6 @@ def styles():
         color: white;
         padding: 18px 35px;
         display: flex;
-        justify-content: space-between;
-        align-items: center;
-        font-size: 16px;
-        font-weight: 600;
-        box-shadow: 0 2px 10px rgba(81,12,118,0.15);
     }
 
     .main-navbar {
