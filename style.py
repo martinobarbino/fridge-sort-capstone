@@ -2,6 +2,8 @@ import streamlit as st
 
 icon = "images/logo.jpeg"
 
+st.set_page_config(page_title="Fridge Sorter", page_icon = icon)
+
 #######Style
 def styles():
     st.markdown(
@@ -126,7 +128,6 @@ def styles():
     """,
     unsafe_allow_html=True
     )
-    st.set_page_config(page_title="Fridge Sorter", page_icon = icon)
 
     # Purple Navigation Bar
     st.markdown(
