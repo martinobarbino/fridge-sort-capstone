@@ -1,7 +1,9 @@
 import streamlit as st
 from pathlib import Path
 from PIL import Image
-from style_and_data import fridge_images
+from data import fridge_images
+
+
 
 
 #finds the fridge image path based on the selected fridge type

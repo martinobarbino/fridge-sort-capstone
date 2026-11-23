@@ -1,11 +1,10 @@
 import streamlit as st
-
-from fridge_sort_methods import sort_food
+from sorting_method import sort_food
 from PIL import Image
 from pathlib import Path
-from fridgesetup import get_selected_fridge_image_path, show_fridge, show_pantry
-from style_and_data import styles, food_images, food_sections
-
+from setup import get_selected_fridge_image_path, show_fridge, show_pantry
+from data import food_images, food_sections
+from style import styles
 
 #Title page
 styles()
@@ -19,7 +18,7 @@ if "show_sorted_fridge" not in st.session_state:
 
 
 #saving food item quantities
-def save_food_item(item):
+def saveFoodItem(item):
     quantity = st.session_state[f"food_{item}"]
     if quantity > 0:
         st.session_state.food_items[item] = quantity
@@ -234,7 +233,7 @@ if visible_sections:
         with category_columns[index % len(category_columns)].expander(category):
             for item in items:
                 st.number_input(item, min_value=0, step=1, value=st.session_state.food_items.get(item, 0),
-                    key=f"food_{item}", on_change=save_food_item, args=(item,),
+                    key=f"food_{item}", on_change=saveFoodItem, args=(item,),
                 )
 
 
