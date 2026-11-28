@@ -2,10 +2,13 @@ import streamlit as st
 
 icon = "images/logo.jpeg"
 
-st.set_page_config(page_title="Fridge Sorter", page_icon = icon)
+
 
 #######Style
 def styles():
+
+    st.set_page_config(page_title="Fridge Sorter", page_icon = icon)
+    
     st.markdown(
     """
     <style>
