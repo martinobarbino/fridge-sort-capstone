@@ -1,9 +1,12 @@
-import streamlit as st
-from sorting_method import sortFood
-from PIL import Image
+import base64
+from io import BytesIO
 from pathlib import Path
-from setup import getSelectedImagePath, showFridge, showPantry
-from data import foodImages, foodSections
+
+import streamlit as st
+from sorting_method import sort_food
+from PIL import Image
+from setup import get_selected_fridge_image_path, show_fridge, show_pantry
+from data import food_images, food_sections, SHELF_LABELS, SHELF_DETAILS
 from style import styles
 
 #Title page
@@ -11,40 +14,52 @@ styles()
 
 
 #current state of the food items and fridge
-if "foodItems" not in st.session_state:
-    st.session_state.foodItems = {}
-if "showSortedFridge" not in st.session_state:
+if "food_items" not in st.session_state:
+    st.session_state.food_items = {}
+if "show_sorted_fridge" not in st.session_state:
     st.session_state.show_sorted_fridge = False
 
 
 #saving food item quantities
 def saveFoodItem(item):
-    quantity = st.session_state[f"food{item}"]
+    quantity = st.session_state[f"food_{item}"]
     if quantity > 0:
-        st.session_state.foodItems[item] = quantity
+        st.session_state.food_items[item] = quantity
     else:
-        st.session_state.foodItems.pop(item, None)
+        st.session_state.food_items.pop(item, None)
     st.session_state.show_sorted_fridge = False
+
+
+@st.cache_data
+def food_popover_image_label(image_path, food):
+    with Image.open(image_path) as image:
+        image = image.convert("RGBA")
+        image.thumbnail((48, 48))
+        buffer = BytesIO()
+        image.save(buffer, format="PNG")
+
+    image_data = base64.b64encode(buffer.getvalue()).decode("ascii")
+    return f"![{food}](data:image/png;base64,{image_data}) {food}"
 
 
 # Creating the the fidge image with assorted shelves
 
-def createFridgeImage(sortedFood):
-    imageFolder = Path(__file__).parent / "images"
-    selectedFridgeImage = getSelectedImagePath()
+def create_fridge_image(sorted_food):
+    image_folder = Path(__file__).parent / "images"
+    selected_fridge_image = get_selected_fridge_image_path()
 
-    if selectedFridgeImage.isFile():
-        fridge = Image.open(selectedFridgeImage).convert("RGBA")
+    if selected_fridge_image.is_file():
+        fridge = Image.open(selected_fridge_image).convert("RGBA")
     else:
         fridge = Image.open(
-            imageFolder / "Fridge_Freezer.jpg"
+            image_folder / "Fridge_Freezer.jpg"
         ).convert("RGBA")
 
     fridge = fridge.resize((600, 800))
 
     #spots for the food on each fridge
-    fridgeType = st.session_state.get("fridge_type", "Mini Fridge")
-    if fridgeType == "Mini Fridge":
+    fridge_type = st.session_state.get("fridge_type", "Mini Fridge")
+    if fridge_type == "Mini Fridge":
         positions = {
             "top_shelf": (80, 225),
             "middle_shelf": (80, 325),
@@ -52,7 +67,7 @@ def createFridgeImage(sortedFood):
             "drawer": (80, 545),
             "door": (395, 155),
         }
-    elif fridgeType == "Mini Fridge with Freezer":
+    elif fridge_type == "Mini Fridge with Freezer":
         positions = {
             "top_shelf": (50, 230),
             "middle_shelf": (50, 310),
@@ -72,12 +87,12 @@ def createFridgeImage(sortedFood):
         }
 
     # Make image names case-insensitive
-    imageLookup = {
+    image_lookup = {
         name.strip().casefold(): path
-        for name, path in foodImages.items()
+        for name, path in food_images.items()
     }
 
-    for section, foods in sortedFood.items():
+    for section, foods in sorted_food.items():
 
         if section not in positions:
             continue
@@ -85,27 +100,27 @@ def createFridgeImage(sortedFood):
         x, y = positions[section]
 
         for food in foods:
-            foodName = food.strip().casefold()
+            food_name = food.strip().casefold()
 
-            imagePath = imageLookup.get(foodName)
-
-
-            foodPath = imageFolder / Path(imagePath).name
+            image_path = image_lookup.get(food_name)
 
 
-            foodImage = Image.open(foodPath).convert("RGBA")
-            foodImage.thumbnail((80, 80))
+            food_path = image_folder / Path(image_path).name
 
-            fridge.alpha_composite(foodImage, (x, y))
+
+            food_image = Image.open(food_path).convert("RGBA")
+            food_image.thumbnail((80, 80))
+
+            fridge.alpha_composite(food_image, (x, y))
 
             if section == "door":
                 #minis only have the door on the right
-                if fridgeType == "Standard Fridge" and y > 260:
+                if fridge_type == "Standard Fridge" and y > 260:
                     y = 100
                     x = 400
                 else:
                     y += 50
-                    if fridgeType != "Standard Fridge":
+                    if fridge_type != "Standard Fridge":
                         y += 40
                         if y > 540:
                             y = 540
@@ -115,11 +130,11 @@ def createFridgeImage(sortedFood):
     return fridge
 
 # Create pantry image next to fridge image
-def createPantryImage(sortedFoods):
+def create_pantry_image(sorted_foods):
     #get the pantry image
-    imageFolder = Path(__file__).parent / "images"
+    image_folder = Path(__file__).parent / "images"
     
-    pantry = Image.open(imageFolder / "Pantry.png"
+    pantry = Image.open(image_folder / "Pantry.png"
     ).convert("RGBA")
 
     pantry = pantry.resize((600, 800))
@@ -129,24 +144,24 @@ def createPantryImage(sortedFoods):
     y = 120
 
     #image lookup to get specific image from "images"
-    imageLookup = {
+    image_lookup = {
         name.strip().casefold(): path
-        for name, path in foodImages.items()
+        for name, path in food_images.items()
     }
 
     #get only pantry items
-    pantryFood = sortedFood.get("pantry", [])
+    pantry_food = sorted_food.get("pantry", [])
 
     #loop through food specificly in the "pantry section of the sorted food"
-    for food in pantryFood:
-        imagePath = imageLookup.get(food.strip().casefold())
+    for food in pantry_food:
+        image_path = image_lookup.get(food.strip().casefold())
 
-        foodPath = imageFolder / Path(imagePath).name
+        food_path = image_folder / Path(image_path).name
 
-        foodImage = Image.open(foodPath).convert("RGBA")
-        foodImage.thumbnail((80, 80))
+        food_image = Image.open(food_path).convert("RGBA")
+        food_image.thumbnail((80, 80))
 
-        pantry.alpha_composite(foodImage, (x, y))
+        pantry.alpha_composite(food_image, (x, y))
         if x > 350:
             y += 200
             x = 150
@@ -159,49 +174,89 @@ def createPantryImage(sortedFoods):
 
 
 #button actions and style for preview, sort, and clear
-sortedFood = sortFood(
-    st.session_state.foodItems if st.session_state.showSortedFridge else {}
+sorted_food = sort_food(
+    st.session_state.food_items if st.session_state.show_sorted_fridge else {}
 )
 
 
 # Placeing the images of the fridge and pantr next to each other
-fridgeColumn, pantryColumn = st.columns(
+fridge_column, pantry_column = st.columns(
     [1, 1],
     gap="small"
 )
 
 # Display fridge on the left
-with fridgeColumn:
-    showFridge(createFridgeImage(sortedFood))
+with fridge_column:
+    show_fridge(create_fridge_image(sorted_food))
 
 # Display pantry on the right
-with pantryColumn:
-    showPantry(createPantryImage(sortedFood))
+with pantry_column:
+    show_pantry(create_pantry_image(sorted_food))
 
-previewColumn, sortColumn, clearColumn = st.columns(3)
-previewClicked = previewColumn.button("Preview Items", use_container_width=True)
-sortClicked = sortColumn.button("Sort Your Food", use_container_width=True)
-clearClicked = clearColumn.button("Clear Items", use_container_width=True)
+#Popover information for each food listed
+if st.session_state.show_sorted_fridge:
+    image_lookup = {
+        name.strip().casefold(): path
+        for name, path in food_images.items()
+    }
+    food_columns = st.columns(15, gap="small")
+    image_index = 0
+
+    for section, foods in sorted_food.items():
+        reason, benefit = SHELF_DETAILS.get(section, SHELF_DETAILS["misc"])
+        section_label = SHELF_LABELS.get(
+            section,
+            section.replace("_", " ").title(),
+        )
+
+        for food in foods:
+            image_path = image_lookup.get(food.strip().casefold())
+
+            if image_path:
+                image_path = Path(__file__).parent / image_path
+                label = food_popover_image_label(str(image_path), food)
+            else:
+                label = food
+
+            with food_columns[image_index % len(food_columns)].popover(
+                label,
+                help=f"Why {food} is stored in {section_label.lower()}",
+                key=f"food_info_{image_index}",
+            ):
+                st.subheader(
+                    f"Why is {food} stored in {section_label.lower()}?"
+                )
+                st.write(reason)
+                st.divider()
+                st.markdown(f"**Benefits**  \n{benefit}")
+
+            image_index += 1
 
 
-if previewClicked:
+preview_column, sort_column, clear_column = st.columns(3)
+preview_clicked = preview_column.button("Preview Items", use_container_width=True)
+sort_clicked = sort_column.button("Sort Your Food", use_container_width=True)
+clear_clicked = clear_column.button("Clear Items", use_container_width=True)
+
+
+if preview_clicked:
     st.subheader("Your Items")
-    if st.session_state.foodItems:
-        itemColumns = st.columns(4)
-        for index, (item, quantity) in enumerate(st.session_state.foodItems.items()):
-            with itemColumns[index % len(itemColumns)]:
+    if st.session_state.food_items:
+        item_columns = st.columns(4)
+        for index, (item, quantity) in enumerate(st.session_state.food_items.items()):
+            with item_columns[index % len(item_columns)]:
                 st.markdown(f"**{item}**  \n{quantity}")
 
-if sortClicked:
-    st.session_state.showSortedFridge = True
+if sort_clicked:
+    st.session_state.show_sorted_fridge = True
     st.rerun()
 
-if clearClicked:
-    st.session_state.foodItems.clear()
-    st.session_state.showSortedFridge = False
-    for items in foodSections.values():
+if clear_clicked:
+    st.session_state.food_items.clear()
+    st.session_state.show_sorted_fridge = False
+    for items in food_sections.values():
         for item in items:
-            st.session_state[f"food{item}"] = 0
+            st.session_state[f"food_{item}"] = 0
     st.rerun()
 
 
@@ -212,79 +267,76 @@ st.divider()
 
 #adding in their food items
 st.subheader("What kind of food do you put in your Fridge?")
-foodSearch = st.text_input("Search foods", placeholder="Search here",)
-searchTerm = foodSearch.strip().casefold()
+food_search = st.text_input("Search foods", placeholder="Search here",)
+search_term = food_search.strip().casefold()
 
 #search filter
-visibleSections = {}
-for category, items in foodSections.items():
-    if not searchTerm or searchTerm in category.casefold():
-        visibleSections[category] = items
+visible_sections = {}
+for category, items in food_sections.items():
+    if not search_term or search_term in category.casefold():
+        visible_sections[category] = items
     else:
-        matchingItems = [
-            item for item in items if searchTerm in item.casefold()
+        matching_items = [
+            item for item in items if search_term in item.casefold()
         ]
-        if matchingItems:
-            visibleSections[category] = matchingItems
+        if matching_items:
+            visible_sections[category] = matching_items
 
-if visibleSections:
+if visible_sections:
     category_columns = st.columns(5)
-    for index, (category, items) in enumerate(visibleSections.items()):
+    for index, (category, items) in enumerate(visible_sections.items()):
         with category_columns[index % len(category_columns)].expander(category):
             for item in items:
-                st.number_input(item, min_value=0, step=1, value=st.session_state.foodItems.get(item, 0),
+                st.number_input(item, min_value=0, step=1, value=st.session_state.food_items.get(item, 0),
                     key=f"food_{item}", on_change=saveFoodItem, args=(item,),
                 )
 
 
 #if no matching items are found in the search, adds to misc
-elif searchTerm:
+elif search_term:
     st.info(
-        f'Could not find "{foodSearch.strip()}". Add it as a Misc item:'
+        f'Could not find "{food_search.strip()}". Add it as a Misc item:'
     )
-    with st.form("searchMiscItemForm", clear_on_submit=True):
-        miscQuantity = st.number_input(
+    with st.form("search_misc_item_form", clear_on_submit=True):
+        misc_quantity = st.number_input(
             "Quantity", min_value=1, step=1, value=1
         )
-        addSearchMiscItem = st.form_submit_button(
-            f"Add {foodSearch.strip()} to Misc"
+        add_search_misc_item = st.form_submit_button(
+            f"Add {food_search.strip()} to Misc"
         )
 
-    if addSearchMiscItem:
-        miscName = foodSearch.strip()
-        st.session_state.foodItems[miscName] = (
-            st.session_state.foodItems.get(miscName, 0) + miscQuantity
+    if add_search_misc_item:
+        misc_name = food_search.strip()
+        st.session_state.food_items[misc_name] = (
+            st.session_state.food_items.get(misc_name, 0) + misc_quantity
         )
         st.session_state.show_sorted_fridge = False
-        st.success(f"Added {miscName} to Misc.")
+        st.success(f"Added {misc_name} to Misc.")
 
 
 
 #adding misc items section
 with st.expander("Misc"):
     with st.form("misc_item_form", clear_on_submit=True):
-        nameColumn, quantityColumn, buttonColumn = st.columns([3, 1, 1])
-        miscName = nameColumn.text_input(
+        name_column, quantity_column, button_column = st.columns([3, 1, 1])
+        misc_name = name_column.text_input(
             "Item name", placeholder="Item name", label_visibility="collapsed"
         )
-        miscQuantity = quantityColumn.number_input(
+        misc_quantity = quantity_column.number_input(
             "Quantity", min_value=0, step=1, value=0, label_visibility="collapsed",
         )
-        add_item = buttonColumn.form_submit_button("Add item")
+        add_item = button_column.form_submit_button("Add item")
 
     if add_item:
-        misc_name = miscName.strip()
+        misc_name = misc_name.strip()
         if not misc_name:
             st.warning("Enter an item name before adding it.")
-        elif miscQuantity == 0:
+        elif misc_quantity == 0:
             st.warning("Quantity must be greater than 0.")
         else:
-            st.session_state.foodItems[misc_name] = (
-                st.session_state.foodItems.get(misc_name, 0) + miscQuantity
+            st.session_state.food_items[misc_name] = (
+                st.session_state.food_items.get(misc_name, 0) + misc_quantity
             )
             st.session_state.show_sorted_fridge = False
-
-
-    
 
     

@@ -7,7 +7,7 @@ from data import fridge_images
 
 
 #finds the fridge image path based on the selected fridge type
-def getSelectedImagePath():
+def get_selected_fridge_image_path():
     fridge_type = st.session_state.get("fridge_type", "Mini Fridge")
     image_folder = Path(__file__).parent / "images"
     return image_folder / fridge_images[fridge_type]
