@@ -70,3 +70,51 @@ fridge_images = {
     "Mini Fridge with Freezer": "Mini_Fridge_Freezer.jpeg",
     "Standard Fridge": "Fridge_Freezer.jpg",
 }
+
+#Shelf labels
+SHELF_LABELS = {
+    "top_shelf": "Top shelf",
+    "middle_shelf": "Middle shelf",
+    "bottom_shelf": "Bottom shelf",
+    "drawer": "Produce drawer",
+    "door": "Door",
+    "freezer": "Freezer",
+    "pantry": "Pantry",
+    "misc": "Miscellaneous items",
+}
+
+#Details for Shelf labels : FINISH THIS
+SHELF_DETAILS = {
+    "top_shelf": (
+        "Ready-to-eat foods and dairy are grouped here, above raw foods.",
+        "Easy access while helping keep ready-to-eat food above raw items.",
+    ),
+    "middle_shelf": (
+        "Placeholder",
+        "Placeholder"
+    ),
+    "bottom_shelf": (
+        "Placeholder",
+        "Placeholder"
+    ),
+    "drawer": (
+        "Placeholder",
+        "Placeholder"
+    ),
+    "door": (
+        "Placeholder",
+        "Placeholder"
+    ),
+    "freezer": (
+        "Placeholder",
+        "Placeholder"
+    ),
+    "pantry": (
+        "Placeholder",
+        "Placeholder"
+    ),
+    "misc": (
+        "Placeholder",
+        "Placeholder"
+    ),
+}

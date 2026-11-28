@@ -124,6 +124,32 @@ def styles():
         font-weight: 600;
     }
 
+    div[data-testid="stPopover"] button {
+        background-color: white !important;
+        color: #510C76 !important;
+        border: 1px solid #d6c5e0 !important;
+    }
+
+    div[data-testid="stPopover"] button:hover {
+        background-color: #f5eff8 !important;
+        border-color: #6a1a8c !important;
+    }
+
+    div[data-testid="stPopoverBody"] {
+        background-color: #510C76 !important;
+        border: 1px solid #6a1a8c;
+        border-radius: 12px;
+    }
+
+    div[data-testid="stPopoverBody"] *,
+    div[data-testid="stPopoverBody"] p {
+        color: white !important;
+    }
+
+    div[data-testid="stPopoverBody"] hr {
+        border-color: rgba(255, 255, 255, 0.35);
+    }
+
     .stMarkdown p {
         color: #510C76;
     }

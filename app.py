@@ -1,9 +1,12 @@
+import base64
+from io import BytesIO
+from pathlib import Path
+
 import streamlit as st
 from sorting_method import sort_food
 from PIL import Image
-from pathlib import Path
 from setup import get_selected_fridge_image_path, show_fridge, show_pantry
-from data import food_images, food_sections
+from data import food_images, food_sections, SHELF_LABELS, SHELF_DETAILS
 from style import styles
 
 #Title page
@@ -33,6 +36,18 @@ def clearFoodItems():
     for items in food_sections.values():
         for item in items:
             st.session_state[f"food{item}"] = 0
+
+
+@st.cache_data
+def food_popover_image_label(image_path, food):
+    with Image.open(image_path) as image:
+        image = image.convert("RGBA")
+        image.thumbnail((48, 48))
+        buffer = BytesIO()
+        image.save(buffer, format="PNG")
+
+    image_data = base64.b64encode(buffer.getvalue()).decode("ascii")
+    return f"![{food}](data:image/png;base64,{image_data}) {food}"
 
 
 # Creating the the fidge image with assorted shelves
@@ -177,6 +192,50 @@ left_col, right_col = st.columns([1.3, .7])
 with left_col:
     fridge_col, pantry_col = st.columns([1.5,1])
 
+#Popover information for each food listed
+if st.session_state.show_sorted_fridge:
+    image_lookup = {
+        name.strip().casefold(): path
+        for name, path in food_images.items()
+    }
+    food_columns = st.columns(15, gap="small")
+    image_index = 0
+
+    for section, foods in sorted_food.items():
+        reason, benefit = SHELF_DETAILS.get(section, SHELF_DETAILS["misc"])
+        section_label = SHELF_LABELS.get(
+            section,
+            section.replace("_", " ").title(),
+        )
+
+        for food in foods:
+            image_path = image_lookup.get(food.strip().casefold())
+
+            if image_path:
+                image_path = Path(__file__).parent / image_path
+                label = food_popover_image_label(str(image_path), food)
+            else:
+                label = food
+
+            with food_columns[image_index % len(food_columns)].popover(
+                label,
+                help=f"Why {food} is stored in {section_label.lower()}",
+                key=f"food_info_{image_index}",
+            ):
+                st.subheader(
+                    f"Why is {food} stored in {section_label.lower()}?"
+                )
+                st.write(reason)
+                st.divider()
+                st.markdown(f"**Benefits**  \n{benefit}")
+
+            image_index += 1
+
+
+preview_column, sort_column, clear_column = st.columns(3)
+preview_clicked = preview_column.button("Preview Items", use_container_width=True)
+sort_clicked = sort_column.button("Sort Your Food", use_container_width=True)
+clear_clicked = clear_column.button("Clear Items", use_container_width=True)
     with fridge_col:
         show_fridge(create_fridge_image(sorted_food))
 
@@ -277,15 +336,4 @@ with right_col:
 
 
 
-    if preview_clicked:
-        st.subheader("Your Items")
-        if st.session_state.food_items:
-            item_columns = st.columns(4)
-            for index, (item, quantity) in enumerate(st.session_state.food_items.items()):
-                with item_columns[index % len(item_columns)]:
-                    st.markdown(f"**{item}**  \n{quantity}")
-
-    if sort_clicked:
-        st.session_state.show_sorted_fridge = True
-        st.rerun()
-
+    

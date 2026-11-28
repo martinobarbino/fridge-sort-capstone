@@ -9,6 +9,7 @@ We at Fridge Freinds are developing a system in python for students or anyone wh
 - Interactive UI created using the Streamlit package for slecting food items.
 - Food orginization inspired by the key brought from Carly Setter and the department of Sustainability.
 - The fridge is set up into the section of top shelf, middle shelf, bottom shelf, drawers, doors, and freezer. 
+- After sorting, click a food image below the layout to see why the app placed it there.
 - For food that does not specificly get added into the fridge we have created the "pantry" option
 - Image mutations are created using the package called Pillow with in python. 
 
@@ -39,7 +40,8 @@ This will open a local host and will open the application on your brower.
 2. Select the fridge you have to sort your specific food.
 3. Preview your food before custome sorting.
 4. Click the sort button to vizualize the food with in the specified fridge.
-5. If you want to choose new food our a different kind of fridge, click the clear items button.
+5. Click a food image below the layout to see its placement explanation.
+6. If you want to choose new food or a different kind of fridge, click the clear items button.
 
 # Project Structure
 fridge-sort-capstone/
