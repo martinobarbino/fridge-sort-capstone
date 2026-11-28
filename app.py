@@ -35,7 +35,16 @@ def clearFoodItems():
     st.session_state.show_sorted_fridge = False
     for items in food_sections.values():
         for item in items:
-            st.session_state[f"food{item}"] = 0
+            st.session_state[f"food_{item}"] = 0
+
+# Sort the selected food
+def sortFoodItems():
+    st.session_state.show_sorted_fridge = True
+
+
+# Return to the unsorted view
+def previewFoodItems():
+    st.session_state.show_sorted_fridge = False
 
 
 @st.cache_data
@@ -192,64 +201,74 @@ left_col, right_col = st.columns([1.3, .7])
 with left_col:
     fridge_col, pantry_col = st.columns([1.5,1])
 
-#Popover information for each food listed
-if st.session_state.show_sorted_fridge:
-    image_lookup = {
-        name.strip().casefold(): path
-        for name, path in food_images.items()
-    }
-    food_columns = st.columns(15, gap="small")
-    image_index = 0
-
-    for section, foods in sorted_food.items():
-        reason, benefit = SHELF_DETAILS.get(section, SHELF_DETAILS["misc"])
-        section_label = SHELF_LABELS.get(
-            section,
-            section.replace("_", " ").title(),
-        )
-
-        for food in foods:
-            image_path = image_lookup.get(food.strip().casefold())
-
-            if image_path:
-                image_path = Path(__file__).parent / image_path
-                label = food_popover_image_label(str(image_path), food)
-            else:
-                label = food
-
-            with food_columns[image_index % len(food_columns)].popover(
-                label,
-                help=f"Why {food} is stored in {section_label.lower()}",
-                key=f"food_info_{image_index}",
-            ):
-                st.subheader(
-                    f"Why is {food} stored in {section_label.lower()}?"
-                )
-                st.write(reason)
-                st.divider()
-                st.markdown(f"**Benefits**  \n{benefit}")
-
-            image_index += 1
-
-
-preview_column, sort_column, clear_column = st.columns(3)
-preview_clicked = preview_column.button("Preview Items", use_container_width=True)
-sort_clicked = sort_column.button("Sort Your Food", use_container_width=True)
-clear_clicked = clear_column.button("Clear Items", use_container_width=True)
     with fridge_col:
         show_fridge(create_fridge_image(sorted_food))
 
     with pantry_col: 
         show_pantry(create_pantry_image(sorted_food))
 
+        #Popover information for each food listed
+    if st.session_state.show_sorted_fridge:
+        image_lookup = {
+            name.strip().casefold(): path
+            for name, path in food_images.items()
+        }
+        food_columns = st.columns(4, gap="small")
+        image_index = 0
+
+        for section, foods in sorted_food.items():
+            reason, benefit = SHELF_DETAILS.get(section, SHELF_DETAILS["misc"])
+            section_label = SHELF_LABELS.get(
+                section,
+                section.replace("_", " ").title(),
+            )
+
+            for food in foods:
+                image_path = image_lookup.get(food.strip().casefold())
+
+                if image_path:
+                    image_path = Path(__file__).parent / image_path
+                    label = food_popover_image_label(str(image_path), food)
+                else:
+                    label = food
+
+                with food_columns[image_index % len(food_columns)].popover(
+                    label,
+                    help=f"Why {food} is stored in {section_label.lower()}",
+                ):
+                    st.subheader(
+                        f"Why is {food} stored in {section_label.lower()}?"
+                    )
+                    st.write(reason)
+                    st.divider()
+                    st.markdown(f"**Benefits**  \n{benefit}")
+
+                image_index += 1
+
 with right_col:
     st.subheader("What kind of food do you put in your Fridge?")
 
     #The three user input buttons on the top of the selections
     preview_column, sort_column, clear_column = st.columns(3)
-    preview_clicked = preview_column.button("Preview Items", use_container_width=True)
-    sort_clicked = sort_column.button("Sort Your Food", use_container_width=True)
-    clear_clicked = clear_column.button("Clear Items", use_container_width=True, on_click=clearFoodItems)
+    preview_column, sort_column, clear_column = st.columns(3)
+
+    preview_column.button(
+        "Preview Items",
+        use_container_width=True,
+        on_click=previewFoodItems
+    )
+
+    sort_column.button(
+        "Sort Your Food",
+        use_container_width=True,
+        on_click=sortFoodItems
+    )
+
+    clear_column.button(
+        "Clear Items",
+        use_container_width=True,
+        on_click=clearFoodItems
+    )
 
     food_search = st.text_input("Search foods", placeholder="Search here")
     search_term = food_search.strip().casefold()
