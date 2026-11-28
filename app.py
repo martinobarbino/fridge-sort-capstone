@@ -18,6 +18,8 @@ if "food_items" not in st.session_state:
     st.session_state.food_items = {}
 if "show_sorted_fridge" not in st.session_state:
     st.session_state.show_sorted_fridge = False
+if "show_preview" not in st.session_state:
+    st.session_state.show_preview = False
 
 
 #saving food item quantities
@@ -27,7 +29,6 @@ def saveFoodItem(item):
         st.session_state.food_items[item] = quantity
     else:
         st.session_state.food_items.pop(item, None)
-    st.session_state.show_sorted_fridge = False
 
 #Getting rid of food saved options
 def clearFoodItems():
@@ -45,6 +46,7 @@ def sortFoodItems():
 # Return to the unsorted view
 def previewFoodItems():
     st.session_state.show_sorted_fridge = False
+    st.session_state.show_preview = True
 
 
 @st.cache_data
@@ -120,7 +122,8 @@ def create_fridge_image(sorted_food):
             food_name = food.strip().casefold()
 
             image_path = image_lookup.get(food_name)
-
+            if not image_path:
+                continue
 
             food_path = image_folder / Path(image_path).name
 
@@ -172,6 +175,8 @@ def create_pantry_image(sorted_foods):
     #loop through food specificly in the "pantry section of the sorted food"
     for food in pantry_food:
         image_path = image_lookup.get(food.strip().casefold())
+        if not image_path:
+            continue
 
         food_path = image_folder / Path(image_path).name
 
@@ -200,14 +205,13 @@ left_col, right_col = st.columns([1.3, .7])
 
 with left_col:
     fridge_col, pantry_col = st.columns([1.5,1])
-
     with fridge_col:
         show_fridge(create_fridge_image(sorted_food))
 
-    with pantry_col: 
+    with pantry_col:
         show_pantry(create_pantry_image(sorted_food))
 
-        #Popover information for each food listed
+    #Popover information for each food listed
     if st.session_state.show_sorted_fridge:
         image_lookup = {
             name.strip().casefold(): path
@@ -225,7 +229,14 @@ with left_col:
 
             for food in foods:
                 image_path = image_lookup.get(food.strip().casefold())
+            for food in foods:
+                image_path = image_lookup.get(food.strip().casefold())
 
+                if image_path:
+                    image_path = Path(__file__).parent / image_path
+                    label = food_popover_image_label(str(image_path), food)
+                else:
+                    label = food
                 if image_path:
                     image_path = Path(__file__).parent / image_path
                     label = food_popover_image_label(str(image_path), food)
@@ -245,11 +256,11 @@ with left_col:
 
                 image_index += 1
 
+
 with right_col:
     st.subheader("What kind of food do you put in your Fridge?")
 
     #The three user input buttons on the top of the selections
-    preview_column, sort_column, clear_column = st.columns(3)
     preview_column, sort_column, clear_column = st.columns(3)
 
     preview_column.button(
@@ -323,7 +334,6 @@ with right_col:
             st.session_state.food_items[misc_name] = (
                 st.session_state.food_items.get(misc_name, 0) + misc_quantity
             )
-            st.session_state.show_sorted_fridge = False
             st.success(f"Added {misc_name} to Misc.")
 
 
@@ -350,9 +360,17 @@ with right_col:
                 st.session_state.food_items[misc_name] = (
                     st.session_state.food_items.get(misc_name, 0) + misc_quantity
                 )
-                st.session_state.show_sorted_fridge = False
 
+    if st.session_state.show_preview:
+        st.subheader("Your Items")
 
+        if st.session_state.food_items:
+            item_columns = st.columns(4)
 
-
-    
+            for index, (item, quantity) in enumerate(
+                st.session_state.food_items.items()
+            ):
+                with item_columns[index % len(item_columns)]:
+                    st.markdown(f"**{item}**  \n{quantity}")
+        else:
+            st.info("No food items selected.")
