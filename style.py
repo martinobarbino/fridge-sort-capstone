@@ -107,6 +107,47 @@ def styles():
         color: white;
     }
 
+    /* pdf button, not grouped with the black ones */
+    div[data-testid="stElementContainer"]:has(div[data-testid="stDownloadButton"]) {
+        align-self: flex-end;
+        width: fit-content;
+        margin-top: 0.85rem;
+    }
+
+    div[data-testid="stDownloadButton"] {
+        width: fit-content;
+    }
+
+    div.stDownloadButton > button {
+        background-color: #ffffff;
+        color: #510C76;
+        border: 1.5px solid #510C76;
+        border-radius: 999px;
+        font-weight: 700;
+        font-size: 0.95rem;
+        padding: 0.4rem 1.05rem 0.4rem 0.8rem;
+        width: fit-content;
+        transition: all 0.2s ease;
+    }
+
+    div.stDownloadButton > button p,
+    div.stDownloadButton > button span {
+        color: #510C76 !important;
+        font-weight: 700;
+        font-size: 0.95rem;
+    }
+
+    div.stDownloadButton > button:hover {
+        background-color: #510C76;
+        border-color: #510C76;
+        color: white;
+    }
+
+    div.stDownloadButton > button:hover p,
+    div.stDownloadButton > button:hover span {
+        color: white !important;
+    }
+
     div[data-testid="stWidgetLabel"],
     div[data-testid="stWidgetLabel"] p,
     div[data-testid="stNumberInput"] label,

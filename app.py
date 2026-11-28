@@ -1,10 +1,12 @@
 import streamlit as st
+from datetime import datetime
 from sorting_method import sort_food
 from PIL import Image
 from pathlib import Path
 from setup import get_selected_fridge_image_path, show_fridge, show_pantry
 from data import food_images, food_sections
 from style import styles
+from food_pdf import buildFoodPdf
 
 #Title page
 styles()
@@ -158,6 +160,11 @@ def create_pantry_image(sorted_foods):
     return pantry
 
 
+# no food picked: just the key. otherwise the key is page 1 and their list follows
+def getFoodOptionsPdf():
+    return buildFoodPdf(st.session_state.food_items)
+
+
 #button actions and style for preview, sort, and clear
 sorted_food = sort_food(
     st.session_state.food_items if st.session_state.show_sorted_fridge else {}
@@ -182,6 +189,20 @@ preview_column, sort_column, clear_column = st.columns(3)
 preview_clicked = preview_column.button("Preview Items", use_container_width=True)
 sort_clicked = sort_column.button("Sort Your Food", use_container_width=True)
 clear_clicked = clear_column.button("Clear Items", use_container_width=True)
+
+# Kept separate from preview / sort / clear. Right side, under those buttons.
+food_options_pdf = getFoodOptionsPdf()
+if food_options_pdf is None:
+    st.warning("PDF unavailable")
+else:
+    st.download_button(
+        "Download food options",
+        data=food_options_pdf,
+        file_name=datetime.now().strftime("Sorting Guide (%b %d, %Y %I-%M %p).pdf"),
+        mime="application/pdf",
+        icon=":material/picture_as_pdf:",
+        width="content",
+    )
 
 
 if preview_clicked:
