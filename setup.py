@@ -31,17 +31,12 @@ def show_fridge(fridge_image=None):
             "fridge_type", "Mini Fridge"
         )
 
-    fridge_type = st.selectbox(
-        "Choose your fridge",
-        list(fridge_images),
-        key="fridge_type",
-        on_change=save_fridge_setting,
-    )
+    fridge_type = st.session_state.fridge_type
     st.subheader(fridge_type)
 
     selected_image = get_selected_fridge_image_path()
     if fridge_image is not None:
-        st.image(fridge_image, caption=fridge_type, width=500)
+        st.image(fridge_image, caption=fridge_type, width=350)
     else:
         if not selected_image.is_file():
             st.warning(
@@ -51,7 +46,15 @@ def show_fridge(fridge_image=None):
             selected_image = Path(__file__).parent / "images" / "Fridge_Freezer.jpg"
 
         image = Image.open(selected_image).convert("RGBA").resize((600, 800))
-        st.image(image, caption=fridge_type, width=500)
+        st.image(image, width=250)
+
+    #Frdge selection drop down
+    st.selectbox(
+        "Choose your fridge",
+        list(fridge_images),
+        key="fridge_type",
+        on_change=save_fridge_setting,
+    )
 
 
 # Shows pantry image with sorted food next to the fridge
@@ -65,8 +68,7 @@ def show_pantry(pantry_image=None):
     if pantry_image is not None:
         st.image(
             pantry_image,
-            caption="Pantry",
-            width=500
+            width=250
         )
 
     else:
@@ -81,6 +83,5 @@ def show_pantry(pantry_image=None):
 
         st.image(
             image,
-            caption="Pantry",
-            width=500
+            width=250
         )

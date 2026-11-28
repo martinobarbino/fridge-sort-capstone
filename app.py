@@ -26,6 +26,14 @@ def saveFoodItem(item):
         st.session_state.food_items.pop(item, None)
     st.session_state.show_sorted_fridge = False
 
+#Getting rid of food saved options
+def clearFoodItems():
+    st.session_state.food_items.clear()
+    st.session_state.show_sorted_fridge = False
+    for items in food_sections.values():
+        for item in items:
+            st.session_state[f"food{item}"] = 0
+
 
 # Creating the the fidge image with assorted shelves
 
@@ -94,7 +102,7 @@ def create_fridge_image(sorted_food):
 
 
             food_image = Image.open(food_path).convert("RGBA")
-            food_image.thumbnail((80, 80))
+            food_image.thumbnail((100, 100))
 
             fridge.alpha_composite(food_image, (x, y))
 
@@ -144,7 +152,7 @@ def create_pantry_image(sorted_foods):
         food_path = image_folder / Path(image_path).name
 
         food_image = Image.open(food_path).convert("RGBA")
-        food_image.thumbnail((80, 80))
+        food_image.thumbnail((120, 120))
 
         pantry.alpha_composite(food_image, (x, y))
         if x > 350:
@@ -163,128 +171,121 @@ sorted_food = sort_food(
     st.session_state.food_items if st.session_state.show_sorted_fridge else {}
 )
 
+#Creating the columns to display the fridge and pantry options
+left_col, right_col = st.columns([1.3, .7])
 
-# Placeing the images of the fridge and pantr next to each other
-fridge_column, pantry_column = st.columns(
-    [1, 1],
-    gap="small"
-)
+with left_col:
+    fridge_col, pantry_col = st.columns([1.5,1])
 
-# Display fridge on the left
-with fridge_column:
-    show_fridge(create_fridge_image(sorted_food))
+    with fridge_col:
+        show_fridge(create_fridge_image(sorted_food))
 
-# Display pantry on the right
-with pantry_column:
-    show_pantry(create_pantry_image(sorted_food))
+    with pantry_col: 
+        show_pantry(create_pantry_image(sorted_food))
 
-preview_column, sort_column, clear_column = st.columns(3)
-preview_clicked = preview_column.button("Preview Items", use_container_width=True)
-sort_clicked = sort_column.button("Sort Your Food", use_container_width=True)
-clear_clicked = clear_column.button("Clear Items", use_container_width=True)
+with right_col:
+    st.subheader("What kind of food do you put in your Fridge?")
 
+    #The three user input buttons on the top of the selections
+    preview_column, sort_column, clear_column = st.columns(3)
+    preview_clicked = preview_column.button("Preview Items", use_container_width=True)
+    sort_clicked = sort_column.button("Sort Your Food", use_container_width=True)
+    clear_clicked = clear_column.button("Clear Items", use_container_width=True, on_click=clearFoodItems)
 
-if preview_clicked:
-    st.subheader("Your Items")
-    if st.session_state.food_items:
-        item_columns = st.columns(4)
-        for index, (item, quantity) in enumerate(st.session_state.food_items.items()):
-            with item_columns[index % len(item_columns)]:
-                st.markdown(f"**{item}**  \n{quantity}")
+    food_search = st.text_input("Search foods", placeholder="Search here")
+    search_term = food_search.strip().casefold()
 
-if sort_clicked:
-    st.session_state.show_sorted_fridge = True
-    st.rerun()
+    # Search filter
+    visible_sections = {}
 
-if clear_clicked:
-    st.session_state.food_items.clear()
-    st.session_state.show_sorted_fridge = False
-    for items in food_sections.values():
-        for item in items:
-            st.session_state[f"food_{item}"] = 0
-    st.rerun()
-
-
-
-st.divider()
-
-
-
-#adding in their food items
-st.subheader("What kind of food do you put in your Fridge?")
-food_search = st.text_input("Search foods", placeholder="Search here",)
-search_term = food_search.strip().casefold()
-
-#search filter
-visible_sections = {}
-for category, items in food_sections.items():
-    if not search_term or search_term in category.casefold():
-        visible_sections[category] = items
-    else:
-        matching_items = [
-            item for item in items if search_term in item.casefold()
-        ]
-        if matching_items:
-            visible_sections[category] = matching_items
-
-if visible_sections:
-    category_columns = st.columns(5)
-    for index, (category, items) in enumerate(visible_sections.items()):
-        with category_columns[index % len(category_columns)].expander(category):
-            for item in items:
-                st.number_input(item, min_value=0, step=1, value=st.session_state.food_items.get(item, 0),
-                    key=f"food_{item}", on_change=saveFoodItem, args=(item,),
-                )
-
-
-#if no matching items are found in the search, adds to misc
-elif search_term:
-    st.info(
-        f'Could not find "{food_search.strip()}". Add it as a Misc item:'
-    )
-    with st.form("search_misc_item_form", clear_on_submit=True):
-        misc_quantity = st.number_input(
-            "Quantity", min_value=1, step=1, value=1
-        )
-        add_search_misc_item = st.form_submit_button(
-            f"Add {food_search.strip()} to Misc"
-        )
-
-    if add_search_misc_item:
-        misc_name = food_search.strip()
-        st.session_state.food_items[misc_name] = (
-            st.session_state.food_items.get(misc_name, 0) + misc_quantity
-        )
-        st.session_state.show_sorted_fridge = False
-        st.success(f"Added {misc_name} to Misc.")
-
-
-
-#adding misc items section
-with st.expander("Misc"):
-    with st.form("misc_item_form", clear_on_submit=True):
-        name_column, quantity_column, button_column = st.columns([3, 1, 1])
-        misc_name = name_column.text_input(
-            "Item name", placeholder="Item name", label_visibility="collapsed"
-        )
-        misc_quantity = quantity_column.number_input(
-            "Quantity", min_value=0, step=1, value=0, label_visibility="collapsed",
-        )
-        add_item = button_column.form_submit_button("Add item")
-
-    if add_item:
-        misc_name = misc_name.strip()
-        if not misc_name:
-            st.warning("Enter an item name before adding it.")
-        elif misc_quantity == 0:
-            st.warning("Quantity must be greater than 0.")
+    for category, items in food_sections.items():
+        if not search_term or search_term in category.casefold():
+            visible_sections[category] = items
         else:
+            matching_items = [
+                item for item in items
+                if search_term in item.casefold()
+            ]
+
+            if matching_items:
+                visible_sections[category] = matching_items
+
+    # Display food categories in two columns
+    if visible_sections:
+        category_columns = st.columns(2)
+
+        for index, (category, items) in enumerate(visible_sections.items()):
+            with category_columns[index % len(category_columns)].expander(category):
+                for item in items:
+                    st.number_input(
+                        item,
+                        min_value=0,
+                        step=1,
+                        value=st.session_state.food_items.get(item, 0),
+                        key=f"food_{item}",
+                        on_change=saveFoodItem,
+                        args=(item,),
+                    )
+
+    #if no matching items are found in the search, adds to misc
+    elif search_term:
+        st.info(
+            f'Could not find "{food_search.strip()}". Add it as a Misc item:'
+        )
+        with st.form("search_misc_item_form", clear_on_submit=True):
+            misc_quantity = st.number_input(
+                "Quantity", min_value=1, step=1, value=1
+            )
+            add_search_misc_item = st.form_submit_button(
+                f"Add {food_search.strip()} to Misc"
+            )
+
+        if add_search_misc_item:
+            misc_name = food_search.strip()
             st.session_state.food_items[misc_name] = (
                 st.session_state.food_items.get(misc_name, 0) + misc_quantity
             )
             st.session_state.show_sorted_fridge = False
+            st.success(f"Added {misc_name} to Misc.")
 
 
-    
 
-    
+    #adding misc items section
+    with st.expander("Misc"):
+        with st.form("misc_item_form", clear_on_submit=True):
+            name_column, quantity_column, button_column = st.columns([3, 1, 1])
+            misc_name = name_column.text_input(
+                "Item name", placeholder="Item name", label_visibility="collapsed"
+            )
+            misc_quantity = quantity_column.number_input(
+                "Quantity", min_value=0, step=1, value=0, label_visibility="collapsed",
+            )
+            add_item = button_column.form_submit_button("Add item")
+
+        if add_item:
+            misc_name = misc_name.strip()
+            if not misc_name:
+                st.warning("Enter an item name before adding it.")
+            elif misc_quantity == 0:
+                st.warning("Quantity must be greater than 0.")
+            else:
+                st.session_state.food_items[misc_name] = (
+                    st.session_state.food_items.get(misc_name, 0) + misc_quantity
+                )
+                st.session_state.show_sorted_fridge = False
+
+
+
+
+    if preview_clicked:
+        st.subheader("Your Items")
+        if st.session_state.food_items:
+            item_columns = st.columns(4)
+            for index, (item, quantity) in enumerate(st.session_state.food_items.items()):
+                with item_columns[index % len(item_columns)]:
+                    st.markdown(f"**{item}**  \n{quantity}")
+
+    if sort_clicked:
+        st.session_state.show_sorted_fridge = True
+        st.rerun()
+
