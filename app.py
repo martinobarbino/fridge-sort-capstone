@@ -274,7 +274,7 @@ else:
         file_name=datetime.now().strftime("Sorting Guide (%b %d, %Y %I-%M %p).pdf"),
         mime="application/pdf",
         icon=":material/picture_as_pdf:",
-        width="content",
+        use_container_width=True,
     )
 
 
