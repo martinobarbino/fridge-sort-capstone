@@ -136,18 +136,17 @@ def styles():
     }
 
     div[data-testid="stPopoverBody"] {
-        background-color: #510C76 !important;
-        border: 1px solid #6a1a8c;
+        background-color: #ffffff !important;
+        border: 1px solid #510C76;
         border-radius: 12px;
     }
 
-    div[data-testid="stPopoverBody"] *,
-    div[data-testid="stPopoverBody"] p {
-        color: white !important;
+    div[data-testid="stPopoverBody"] * {
+        color: #510C76 !important;
     }
 
     div[data-testid="stPopoverBody"] hr {
-        border-color: rgba(255, 255, 255, 0.35);
+        border-color: #d6c5e0;
     }
 
     .stMarkdown p {
