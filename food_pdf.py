@@ -1,16 +1,8 @@
-# food_pdf.py
-# The downloadable sorting guide.
-# Page 1 is the sorting key, shrunk onto a letter page.
-# If the user picked food, the next pages list it the way the key does:
-# a shelf heading, then a small picture and a short note for each food.
+# builds the pdf the user downloads
+# page 1 is the sorting key. if they picked food, the next pages say where it goes
 
-import io
-import os
-from collections import deque
 import pymupdf
 from pathlib import Path
-from PIL import Image
-from data import food_images
 from sorting_method import sort_food
 
 
@@ -19,21 +11,17 @@ sorting_key_path = Path(__file__).parent / "documents" / "fridge_sorting_key.pdf
 letter_width = 612
 letter_height = 792
 
-# shelf name we print on the pdf, same style as the key headers
+# shelf name we print on the pdf
 section_names = {
-    "top_shelf": "Top Shelf",
-    "middle_shelf": "Middle Shelf",
-    "bottom_shelf": "Bottom Shelf",
-    "drawer": "Crisper Drawer",
+    "top_shelf": "Top shelf",
+    "middle_shelf": "Middle shelf",
+    "bottom_shelf": "Bottom shelf",
+    "drawer": "Crisper drawer",
     "freezer": "Freezer",
     "door": "Door",
-    "pantry": "Countertop or Pantry",
+    "pantry": "Countertop or pantry",
     "misc": "Misc",
 }
-
-# purple from the sorting key title
-key_purple = (128 / 255, 66 / 255, 185 / 255)
-thumb_size = 30
 
 # why that part of the fridge is used
 section_reasons = {
@@ -135,50 +123,30 @@ food_notes = {
 }
 
 
-# to do
-# split on spaces so the line stays inside the width we were given
-# if one word is still too wide, break that word up
+# split a sentence into lines that fit the page width
 def wrapText(text, font_name, font_size, max_width):
-    if not text or max_width <= 0:
+    if not text:
         return [""]
 
     words = str(text).split()
-    if not words:
-        return [""]
-
     lines = []
     current_line = ""
 
-    def tooWide(sample):
-        length = pymupdf.get_text_length(sample, fontname=font_name, fontsize=font_size)
-        # a hair over the column is better than chopping one letter onto the next line
-        return length > max_width + 1.5
-
     for word in words:
-        # a single huge word still has to stay inside the column
-        pieces = [word]
-        if tooWide(word):
-            pieces = []
-            start = 0
-            while start < len(word):
-                end = start + 1
-                while end < len(word) and not tooWide(word[start:end + 1]):
-                    end += 1
-                pieces.append(word[start:end])
-                start = end
+        if current_line == "":
+            trial_line = word
+        else:
+            trial_line = current_line + " " + word
 
-        for piece in pieces:
-            if current_line == "":
-                trial_line = piece
-            else:
-                trial_line = current_line + " " + piece
-
-            if not tooWide(trial_line):
-                current_line = trial_line
-            else:
-                if current_line:
-                    lines.append(current_line)
-                current_line = piece
+        line_width = pymupdf.get_text_length(
+            trial_line, fontname=font_name, fontsize=font_size
+        )
+        if line_width <= max_width:
+            current_line = trial_line
+        else:
+            if current_line:
+                lines.append(current_line)
+            current_line = word
 
     if current_line:
         lines.append(current_line)
@@ -187,9 +155,7 @@ def wrapText(text, font_name, font_size, max_width):
     return lines
 
 
-# to do
-# skip anything that is not a name plus a quantity
-# drop blanks and zeros so the pdf is not full of empty rows
+# skip blank names and quantities that are not above zero
 def keepRealFoods(food_items):
     picked = {}
     if not isinstance(food_items, dict):
@@ -198,9 +164,6 @@ def keepRealFoods(food_items):
     for food_name, raw_quantity in food_items.items():
         clean_name = str(food_name).strip()
         if not clean_name:
-            continue
-        # bool is an int in python, and it is not a quantity
-        if isinstance(raw_quantity, bool):
             continue
         try:
             quantity = int(raw_quantity)
@@ -211,291 +174,85 @@ def keepRealFoods(food_items):
     return picked
 
 
-# pictures get reused every rerun, no need to shrink them again
-shrunk_pictures = {}
-
-
-# to do
-# shrink the photo
-# clear the empty margin, but do not eat white food like milk or eggs
-# crop down to what is left
-def trimPicture(picture):
-    picture = picture.convert("RGBA")
-    picture.thumbnail((400, 400))
-    width, height = picture.size
-    pixels = picture.load()
-
-    def isBlank(x, y):
-        red, green, blue, alpha = pixels[x, y]
-        if alpha < 12:
-            return True
-        # white, light gray, and the warm white behind a few photos
-        if min(red, green, blue) >= 232 and max(red, green, blue) - min(red, green, blue) <= 20:
-            return True
-        return False
-
-    # only clear blank pixels that touch the edge, so a white egg or milk stays
-    seen = bytearray(width * height)
-    edge = deque()
-    for x in range(width):
-        edge.append((x, 0))
-        edge.append((x, height - 1))
-    for y in range(height):
-        edge.append((0, y))
-        edge.append((width - 1, y))
-
-    while edge:
-        x, y = edge.popleft()
-        if x < 0 or y < 0 or x >= width or y >= height:
-            continue
-        spot = y * width + x
-        if seen[spot] or not isBlank(x, y):
-            continue
-        seen[spot] = 1
-        pixels[x, y] = (255, 255, 255, 0)
-        edge.append((x + 1, y))
-        edge.append((x - 1, y))
-        edge.append((x, y + 1))
-        edge.append((x, y - 1))
-
-    box = picture.getchannel("A").getbbox()
-    if box:
-        picture = picture.crop(box)
-    picture.thumbnail((72, 72))
-    return picture
-
-
-# to do
-# match the file's real name. on a mac, apple.png and Apple.png look like the same file
-def findFoodFile(file_name):
-    folder = Path(__file__).parent / "images"
-    try:
-        saved_names = os.listdir(folder)
-    except OSError:
-        return None
-    for saved_name in saved_names:
-        if saved_name == file_name:
-            return folder / saved_name
-    return None
-
-
-# to do
-# one picture per food. quantity does not add another copy
-# Hot Dog and Hotdog share a picture
-# if the file is bad, skip the picture and still print the name
-def foodPicture(name):
-    path = findFoodFile(f"{name}.png")
-    # "Hot Dog" and "Hotdog" are the same picture, two spellings in the layout
-    if path is None and name == "Hot Dog":
-        path = findFoodFile("Hotdog.png")
-    if path is None:
-        listed = food_images.get(name)
-        if listed:
-            path = findFoodFile(Path(listed).name)
-    if path is None:
-        return None
-
-    cached = shrunk_pictures.get(str(path))
-    if cached:
-        return cached
-
-    try:
-        picture = trimPicture(Image.open(path))
-        buffer = io.BytesIO()
-        picture.save(buffer, format="PNG")
-        data = buffer.getvalue()
-    except OSError:
-        return None
-
-    shrunk_pictures[str(path)] = data
-    return data
-
-
-# to do
-# use the sentence we wrote for that food
-# misc names get the fallback line, everything else can just use the shelf blurb
-def noteForFood(food_name, shelf_name):
-    note = food_notes.get(food_name)
-    if note:
-        return note
-    if shelf_name == "misc":
-        return "No set spot for this one yet, so it stays in misc."
-    return ""
-
-
-# to do
-# new letter page, title styled like the sorting key
-# shelf heading, then the foods in two columns
-# picture on the left, name and note on the right
+# write the user's list on new pages after the key
 def addExplanationPages(doc, food_items):
     sorted_bins = sort_food(food_items)
     page = doc.new_page(width=letter_width, height=letter_height)
-    cursor_y = 46
-    page_bottom = 750
-    left_margin = 36
-    column_gap = 16
-    column_width = (letter_width - left_margin * 2 - column_gap) / 2
-    note_width = column_width - thumb_size - 6
+    cursor_y = 58
+    text_width = 504
+    purple = (81 / 255, 12 / 255, 118 / 255)
+    ink = (0.22, 0.16, 0.27)
 
     def startNewPage():
         nonlocal page, cursor_y
         page = doc.new_page(width=letter_width, height=letter_height)
-        cursor_y = 46
+        cursor_y = 58
 
-    def drawCentered(text, font_name, font_size, max_width):
+    # one paragraph. starts a new page if this one runs out of room
+    def writeParagraph(text, font_size, font_name, color, indent=0, space_after=8):
         nonlocal cursor_y
-        for line in wrapText(text, font_name, font_size, max_width):
-            line_width = pymupdf.get_text_length(line, fontname=font_name, fontsize=font_size)
+        lines = wrapText(text, font_name, font_size, text_width - indent)
+        line_height = font_size + 5
+
+        for line in lines:
+            if cursor_y + line_height > 748:
+                startNewPage()
             page.insert_text(
-                ((letter_width - line_width) / 2, cursor_y),
+                (54 + indent, cursor_y + font_size),
                 line,
                 fontsize=font_size,
                 fontname=font_name,
-                color=key_purple,
+                color=color,
             )
-            cursor_y += font_size + 3
-
-    def underlineLastLine(text, font_name, font_size):
-        line_width = pymupdf.get_text_length(text, fontname=font_name, fontsize=font_size)
-        x0 = (letter_width - line_width) / 2
-        page.draw_line(
-            (x0, cursor_y - 2),
-            (x0 + line_width, cursor_y - 2),
-            color=key_purple,
-            width=1.3,
-        )
-
-    # name can be long when someone types a misc item. keep it in the column.
-    def labelLines(food_name, quantity, note):
-        name_lines = wrapText(f"{food_name} ({quantity})", "hebo", 11, note_width)
-        if len(name_lines) > 3:
-            last_line = name_lines[2].rstrip()
-            while last_line and pymupdf.get_text_length(
-                last_line + "...", fontname="hebo", fontsize=11
-            ) > note_width:
-                last_line = last_line[:-1].rstrip()
-            name_lines = name_lines[:2] + [(last_line + "...") if last_line else "..."]
-        note_lines = wrapText(note, "helv", 9, note_width) if note else []
-        if note_lines == [""]:
-            note_lines = []
-        return name_lines, note_lines
-
-    def rowHeight(food_name, quantity, note):
-        name_lines, note_lines = labelLines(food_name, quantity, note)
-        extra_name_lines = max(0, len(name_lines) - 1) * 13
-        text_height = 16 + extra_name_lines + len(note_lines) * 11
-        return max(thumb_size, text_height)
-
-    # picture on the left, name and note on the right
-    def drawFood(x, top, food_name, quantity, note):
-        picture = foodPicture(food_name)
-        if picture:
-            page.insert_image(
-                pymupdf.Rect(x, top, x + thumb_size, top + thumb_size),
-                stream=picture,
-                keep_proportion=True,
-            )
-        text_x = x + thumb_size + 6
-        name_lines, note_lines = labelLines(food_name, quantity, note)
-        line_y = top + 11
-        for name_line in name_lines:
-            page.insert_text(
-                (text_x, line_y),
-                name_line,
-                fontsize=11,
-                fontname="hebo",
-                color=key_purple,
-            )
-            line_y += 13
-        # notes used to start 13pt under a one-line name. keep that.
-        if len(name_lines) <= 1:
-            line_y = top + 24
-        for note_line in note_lines:
-            page.insert_text(
-                (text_x, line_y),
-                note_line,
-                fontsize=9,
-                fontname="helv",
-                color=key_purple,
-            )
-            line_y += 11
+            cursor_y += line_height
+        cursor_y += space_after
 
     food_count = len(food_items)
     if food_count == 1:
-        intro = "You added 1 food. The first page is the sorting key."
+        intro = (
+            "You added 1 food. The first page is the sorting key. "
+            "This page is just your item, and why it goes where it does."
+        )
     else:
-        intro = f"You added {food_count} foods. The first page is the sorting key."
+        intro = (
+            f"You added {food_count} foods. The first page is the sorting key. "
+            "The rest of this file is your list, and why each one goes where it does."
+        )
 
-    drawCentered("Your Sorted Food", "hebo", 22, 480)
-    underlineLastLine("Your Sorted Food", "hebo", 22)
-    cursor_y += 16
-    drawCentered(intro, "helv", 11, 480)
-    cursor_y += 12
+    writeParagraph("Your sorted food", 22, "hebo", purple, space_after=12)
+    writeParagraph(intro, 12, "helv", ink, space_after=16)
 
     for shelf_name, foods_on_shelf in sorted_bins.items():
         if not foods_on_shelf:
             continue
 
-        heading = section_names.get(shelf_name, shelf_name)
-        reason = section_reasons.get(shelf_name, "")
-        reason_lines = wrapText(reason, "helv", 9, 500) if reason else []
-        if reason_lines == [""]:
-            reason_lines = []
-        # same steps drawCentered takes, so the heading is not left alone at the bottom
-        header_height = (13 + 3) + 8 + len(reason_lines) * (9 + 3) + 8
-        first_name = foods_on_shelf[0]
-        first_qty = food_items.get(first_name, 1)
-        first_height = rowHeight(
-            first_name, first_qty, noteForFood(first_name, shelf_name)
-        )
-        # don't start a new page if we are already at the top, or a tall row would loop
-        if cursor_y > 60 and cursor_y + header_height + first_height > page_bottom:
+        # don't leave a heading alone at the bottom
+        if cursor_y > 680:
             startNewPage()
 
-        drawCentered(heading, "hebo", 13, 480)
-        underlineLastLine(heading, "hebo", 13)
-        cursor_y += 8
-        if reason:
-            drawCentered(reason, "helv", 9, 500)
-        cursor_y += 8
+        heading = section_names.get(shelf_name, shelf_name)
+        reason = section_reasons.get(shelf_name, "")
+        writeParagraph(heading, 14, "hebo", purple, space_after=4)
+        writeParagraph(reason, 11, "helv", ink, space_after=8)
 
-        food_index = 0
-        while food_index < len(foods_on_shelf):
-            left_name = foods_on_shelf[food_index]
-            right_side = food_index + 1
-            if right_side < len(foods_on_shelf):
-                right_name = foods_on_shelf[right_side]
-            else:
-                right_name = None
-            left_note = noteForFood(left_name, shelf_name)
-            right_note = noteForFood(right_name, shelf_name) if right_name else ""
-            left_qty = food_items.get(left_name, 1)
-            height = rowHeight(left_name, left_qty, left_note)
-            if right_name:
-                right_qty = food_items.get(right_name, 1)
-                height = max(height, rowHeight(right_name, right_qty, right_note))
-            if cursor_y > 60 and cursor_y + height > page_bottom:
-                startNewPage()
-
-            drawFood(left_margin, cursor_y, left_name, food_items.get(left_name, 1), left_note)
-            if right_name:
-                drawFood(
-                    left_margin + column_width + column_gap,
-                    cursor_y,
-                    right_name,
-                    food_items.get(right_name, 1),
-                    right_note,
+        for food_name in foods_on_shelf:
+            quantity = food_items.get(food_name, 1)
+            note = food_notes.get(food_name)
+            if note:
+                line = f"{food_name} ({quantity}). {note}"
+            elif shelf_name == "misc":
+                line = (
+                    f"{food_name} ({quantity}). "
+                    "No set spot for this one yet, so it stays in misc."
                 )
-            cursor_y += height + 8
-            food_index += 2
+            else:
+                line = f"{food_name} ({quantity})."
+            writeParagraph(line, 11, "helv", ink, indent=14, space_after=6)
 
         cursor_y += 8
 
 
-# to do
-# put the sorting key on page 1, even when nothing was picked
-# add the food list only if they actually picked something
-# missing key file means the page shows "PDF unavailable"
+# key on a letter page. explanation pages only if they picked food
 def buildFoodPdf(food_items):
     if not sorting_key_path.is_file():
         return None

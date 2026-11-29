@@ -183,7 +183,7 @@ def create_pantry_image(sorted_foods):
         food_path = image_folder / Path(image_path).name
 
         food_image = Image.open(food_path).convert("RGBA")
-        food_image.thumbnail((120, 120))
+        food_image.thumbnail((150, 150))
 
         pantry.alpha_composite(food_image, (x, y))
         if x > 350:
