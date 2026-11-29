@@ -3,11 +3,13 @@ from io import BytesIO
 from pathlib import Path
 
 import streamlit as st
+from datetime import datetime
 from sorting_method import sort_food
 from PIL import Image
 from setup import get_selected_fridge_image_path, show_fridge, show_pantry
 from data import food_images, food_sections, SHELF_LABELS, SHELF_DETAILS
 from style import styles
+from food_pdf import buildFoodPdf
 
 #Title page
 styles()
@@ -181,7 +183,7 @@ def create_pantry_image(sorted_foods):
         food_path = image_folder / Path(image_path).name
 
         food_image = Image.open(food_path).convert("RGBA")
-        food_image.thumbnail((120, 120))
+        food_image.thumbnail((150, 150))
 
         pantry.alpha_composite(food_image, (x, y))
         if x > 350:
@@ -193,6 +195,11 @@ def create_pantry_image(sorted_foods):
 
     #return final pantry image
     return pantry
+
+
+# no food picked: just the key. otherwise the key is page 1 and their list follows
+def getFoodOptionsPdf():
+    return buildFoodPdf(st.session_state.food_items)
 
 
 #button actions and style for preview, sort, and clear
@@ -255,6 +262,20 @@ with left_col:
                     st.markdown(f"**Benefits**  \n{benefit}")
 
                 image_index += 1
+
+# Kept separate from preview / sort / clear. Right side, under those buttons.
+food_options_pdf = getFoodOptionsPdf()
+if food_options_pdf is None:
+    st.warning("PDF unavailable")
+else:
+    st.download_button(
+        "Download food options",
+        data=food_options_pdf,
+        file_name=datetime.now().strftime("Sorting Guide (%b %d, %Y %I-%M %p).pdf"),
+        mime="application/pdf",
+        icon=":material/picture_as_pdf:",
+        use_container_width=True,
+    )
 
 
 with right_col:
