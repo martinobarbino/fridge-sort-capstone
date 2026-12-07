@@ -193,6 +193,43 @@ def styles():
     .stMarkdown p {
         color: #510C76;
     }
+    /* Fridge and pantry containers only */
+    .st-key-fridge_box,
+    .st-key-pantry_box {
+        background-color: #eeeef2;
+        border-radius: 15px;
+        padding: 15px;
+        border: 1px solid #d3d3d3;
+        box-sizing: border-box;
+        width: 100%;
+    }
+
+    /* Keep images inside their containers */
+    .st-key-fridge_box img,
+    .st-key-pantry_box img {
+        max-width: 100%;
+        height: auto;
+    }
+
+    .st-key-fridge_box div[data-testid="stSelectbox"] {
+        width: 70% !important;
+        max-width: 70% !important;
+        box-sizing: border-box;
+    }
+
+    /* Fridge selection dropdown appearance */
+    .st-key-fridge_box div[data-baseweb="select"] {
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+
+    .st-key-fridge_box div[data-baseweb="select"] > div {
+        background-color: #ffffff !important;
+        border: 1px solid #d3d3d3;
+        border-radius: 10px;
+        min-height: 35px;
+        box-sizing: border-box;
+    }
     </style>
     """,
     unsafe_allow_html=True

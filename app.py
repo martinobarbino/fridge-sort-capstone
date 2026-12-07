@@ -208,60 +208,21 @@ sorted_food = sort_food(
 )
 
 #Creating the columns to display the fridge and pantry options
-left_col, right_col = st.columns([1.3, .7])
+fridge_col, pantry_col, right_col = st.columns([1, 0.7, 1.3])
 
-with left_col:
-    fridge_col, pantry_col = st.columns([1.5,1])
-    with fridge_col:
+with fridge_col:
+    with st.container(border=False, key="fridge_box"):
         show_fridge(create_fridge_image(sorted_food))
 
-    with pantry_col:
+with pantry_col:
+    st.markdown(
+        "<div style='height: 90px;'></div>",
+        unsafe_allow_html=True
+    )
+    with st.container(border=False, key="pantry_box"):
         show_pantry(create_pantry_image(sorted_food))
 
-    #Popover information for each food listed
-    if st.session_state.show_sorted_fridge:
-        image_lookup = {
-            name.strip().casefold(): path
-            for name, path in food_images.items()
-        }
-        food_columns = st.columns(4, gap="small")
-        image_index = 0
 
-        for section, foods in sorted_food.items():
-            reason, benefit = SHELF_DETAILS.get(section, SHELF_DETAILS["misc"])
-            section_label = SHELF_LABELS.get(
-                section,
-                section.replace("_", " ").title(),
-            )
-
-            for food in foods:
-                image_path = image_lookup.get(food.strip().casefold())
-            for food in foods:
-                image_path = image_lookup.get(food.strip().casefold())
-
-                if image_path:
-                    image_path = Path(__file__).parent / image_path
-                    label = food_popover_image_label(str(image_path), food)
-                else:
-                    label = food
-                if image_path:
-                    image_path = Path(__file__).parent / image_path
-                    label = food_popover_image_label(str(image_path), food)
-                else:
-                    label = food
-
-                with food_columns[image_index % len(food_columns)].popover(
-                    label,
-                    help=f"Why {food} is stored in {section_label.lower()}",
-                ):
-                    st.subheader(
-                        f"Why is {food} stored in {section_label.lower()}?"
-                    )
-                    st.write(reason)
-                    st.divider()
-                    st.markdown(f"**Benefits**  \n{benefit}")
-
-                image_index += 1
 
 # Kept separate from preview / sort / clear. Right side, under those buttons.
 food_options_pdf = getFoodOptionsPdf()
@@ -280,6 +241,43 @@ else:
 
 with right_col:
     st.subheader("What kind of food do you put in your Fridge?")
+
+        # How to use the application
+    with st.popover("How to Use", icon=":material/help:"):
+        st.subheader("How to Use the Fridge Friends Sorting")
+
+        st.markdown("""
+        **1. Choose Your Fridge**
+
+        Select the refrigerator that best matches yours.
+
+        **2. Select Your Food**
+
+        Browse the food categories or use the search bar.
+        Enter the quantity of each food item.
+
+        **3. Preview Your Items**
+
+        Click Preview Items to review your selected foods.
+
+        **4. Sort Your Food**
+
+        Click Sort Your Food to automatically organize
+        your items into the fridge and pantry.
+
+        **5. Learn About Food Storage**
+
+        Click the food icons at the bottom of the page
+        to learn why each item is stored in its location.
+
+        **6. Download Your Guide**
+
+        Download a PDF of the food sorting information.
+
+        **7. Start Over**
+
+        Click Clear Items to reset your food selections.
+        """)
 
     #The three user input buttons on the top of the selections
     preview_column, sort_column, clear_column = st.columns(3)
@@ -327,11 +325,9 @@ with right_col:
         for index, (category, items) in enumerate(visible_sections.items()):
             with category_columns[index % len(category_columns)].expander(category):
                 for item in items:
-                    st.number_input(
+                    st.checkbox(
                         item,
-                        min_value=0,
-                        step=1,
-                        value=st.session_state.food_items.get(item, 0),
+                        value=st.session_state.food_items.get(item, 0) > 0,
                         key=f"food_{item}",
                         on_change=saveFoodItem,
                         args=(item,),
@@ -395,3 +391,47 @@ with right_col:
                     st.markdown(f"**{item}**  \n{quantity}")
         else:
             st.info("No food items selected.")
+#Popover information for each food listed
+if st.session_state.show_sorted_fridge:
+    image_lookup = {
+        name.strip().casefold(): path
+        for name, path in food_images.items()
+    }
+    food_columns = st.columns(4, gap="small")
+    image_index = 0
+
+    for section, foods in sorted_food.items():
+        reason, benefit = SHELF_DETAILS.get(section, SHELF_DETAILS["misc"])
+        section_label = SHELF_LABELS.get(
+            section,
+            section.replace("_", " ").title(),
+        )
+
+        for food in foods:
+            image_path = image_lookup.get(food.strip().casefold())
+        for food in foods:
+            image_path = image_lookup.get(food.strip().casefold())
+
+            if image_path:
+                image_path = Path(__file__).parent / image_path
+                label = food_popover_image_label(str(image_path), food)
+            else:
+                label = food
+            if image_path:
+                image_path = Path(__file__).parent / image_path
+                label = food_popover_image_label(str(image_path), food)
+            else:
+                label = food
+
+            with food_columns[image_index % len(food_columns)].popover(
+                label,
+                help=f"Why {food} is stored in {section_label.lower()}",
+            ):
+                st.subheader(
+                    f"Why is {food} stored in {section_label.lower()}?"
+                )
+                st.write(reason)
+                st.divider()
+                st.markdown(f"**Benefits**  \n{benefit}")
+
+            image_index += 1

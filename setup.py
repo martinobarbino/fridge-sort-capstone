@@ -20,7 +20,13 @@ def save_fridge_setting():
 
 #shows fridge image based on the selected fridge type
 def show_fridge(fridge_image=None):
-
+    #Frdge selection drop down
+    st.selectbox(
+        "Choose your fridge",
+        list(fridge_images),
+        key="fridge_type",
+        on_change=save_fridge_setting,
+    )
     if "fridge_settings" not in st.session_state:
         st.session_state.fridge_settings = {
             "fridge_type": "Mini Fridge",
@@ -48,13 +54,6 @@ def show_fridge(fridge_image=None):
         image = Image.open(selected_image).convert("RGBA").resize((600, 800))
         st.image(image, width=250)
 
-    #Frdge selection drop down
-    st.selectbox(
-        "Choose your fridge",
-        list(fridge_images),
-        key="fridge_type",
-        on_change=save_fridge_setting,
-    )
 
 
 # Shows pantry image with sorted food next to the fridge
