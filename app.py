@@ -324,14 +324,15 @@ with right_col:
 
         for index, (category, items) in enumerate(visible_sections.items()):
             with category_columns[index % len(category_columns)].expander(category):
-                for item in items:
-                    st.checkbox(
-                        item,
-                        value=st.session_state.food_items.get(item, 0) > 0,
-                        key=f"food_{item}",
-                        on_change=saveFoodItem,
-                        args=(item,),
-                    )
+                with st.container(height=150, border=False):
+                    for item in items:
+                        st.checkbox(
+                            item,
+                            value=st.session_state.food_items.get(item, 0) > 0,
+                            key=f"food_{item}",
+                            on_change=saveFoodItem,
+                            args=(item,),
+                        )
 
     #if no matching items are found in the search, adds to misc
     elif search_term:
