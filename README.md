@@ -45,9 +45,12 @@ This will open a local host and will open the application on your brower.
 
 # Project Structure
 fridge-sort-capstone/
-├── fridgeapp.py             # Main Streamlit interface
-├── fridge_sort_methods.py   # Food classification and sorting logic
-├── style_and_data.py        # Shared styling/data, where present
+├── app.py             # Main Streamlit interface
+├── sorting_method.py   # Food classification and sorting logic
+├── data.py        # Data where present
+├── style.py        # Styling of UI or the main page of the Application
+├── setup.py        # Typing of fridge layout
+├── food_pdf.py         # PDF downloadable option   
 ├── images/                  # Fridge, pantry, and food image assets
 ├── requirements.txt         # Python dependencies, where present
 └── README.md                # Project documentation
