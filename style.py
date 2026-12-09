@@ -110,7 +110,7 @@ def styles():
         color: white;
     }
 
-    /* pdf button, not grouped with the black ones */
+    /* pdf buttons, not the black ones */
     div[data-testid="stElementContainer"]:has(div[data-testid="stDownloadButton"]) {
         align-self: flex-end;
         width: fit-content;
@@ -121,7 +121,7 @@ def styles():
         width: fit-content;
     }
 
-    div.stDownloadButton > button {
+    div.stDownloadButton button {
         background-color: #ffffff;
         color: #510C76;
         border: 1.5px solid #510C76;
@@ -133,22 +133,38 @@ def styles():
         transition: all 0.2s ease;
     }
 
-    div.stDownloadButton > button p,
-    div.stDownloadButton > button span {
+    div.stDownloadButton button p,
+    div.stDownloadButton button span {
         color: #510C76 !important;
         font-weight: 700;
         font-size: 0.95rem;
     }
 
-    div.stDownloadButton > button:hover {
+    div.stDownloadButton button:hover {
         background-color: #510C76;
         border-color: #510C76;
         color: white;
     }
 
-    div.stDownloadButton > button:hover p,
-    div.stDownloadButton > button:hover span {
+    div.stDownloadButton button:hover p,
+    div.stDownloadButton button:hover span {
         color: white !important;
+    }
+
+    /* fridge download before any food is saved */
+    div.stDownloadButton button:disabled,
+    div.stDownloadButton button:disabled:hover {
+        background-color: #f2f2f2;
+        color: #9a9a9a;
+        border-color: #d5d5d5;
+        cursor: not-allowed;
+    }
+
+    div.stDownloadButton button:disabled p,
+    div.stDownloadButton button:disabled span,
+    div.stDownloadButton button:disabled:hover p,
+    div.stDownloadButton button:disabled:hover span {
+        color: #9a9a9a !important;
     }
 
     div[data-testid="stWidgetLabel"],
