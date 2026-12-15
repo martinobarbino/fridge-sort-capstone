@@ -5,6 +5,9 @@ Univeristy: Unviersity of St. Thomas
 # Project overview
 We at Fridge Freinds are developing a system in python for students or anyone who own a fridge to gain the knowledge of fridge orginization. Having user imput create the costume image for food storage for that specific user.
 
+# Purpose 
+The purpose of this project was to assist the University of St. Thoams mission of sustainability and combat the issue of food waste. Specifically looking at our students fridge organization skills. Our main purpose to educate the student body here to learn to best sort their costume food items into their costume fridge. 
+
 # Features
 - Interactive UI created using the Streamlit package for slecting food items.
 - Food orginization inspired by the key brought from Carly Setter and the department of Sustainability.
@@ -43,19 +46,6 @@ This will open a local host and will open the application on your brower.
 5. Click a food image below the layout to see its placement explanation.
 6. If you want to choose new food or a different kind of fridge, click the clear items button.
 
-# Project Structure
-fridge-sort-capstone/
-├── app.py             # Main Streamlit interface
-├── sorting_method.py   # Food classification and sorting logic
-├── data.py        # Data where present
-├── style.py        # Styling of UI or the main page of the Application
-├── setup.py        # Typing of fridge layout
-├── food_pdf.py         # PDF downloadable option   
-├── images/                  # Fridge, pantry, and food image assets
-├── requirements.txt         # Python dependencies, where present
-└── README.md                # Project documentation
 
-# Development and Collaboration
-All team members having been utilizing branch and version control to develop the main application within the main branch. One main concept before merging anything to main clarify that the application runs and the sorting logic, images, and interface remain working before final commit.
 
 
