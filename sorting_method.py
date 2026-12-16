@@ -25,7 +25,12 @@ Fridge_Layout = {
 
 
 
-
+# sorting our food into curtain bins/places in the fridge
+# takes an input of the unsorted food list that the user inputs
+# iterates through the food idivudially comparing each food item to where it would 
+# go in the different fridge areas, if it mathes it is added that empty sections
+# dictionary called section[] with that area now being an array with the user inputed
+# food
 def sort_food(food_list):
 
     sorted_bins = {
