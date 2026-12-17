@@ -1,5 +1,5 @@
-# food_pdf.py
 # fridge pdf and the sorting key pdf
+# the fridge guide is one letter page, photos on the left and shelf notes on the right
 
 import io
 import pymupdf
@@ -29,6 +29,8 @@ SHELF_ORDER = (
 )
 
 
+# wraps a line so the notes stay inside the right column
+# breaks on spaces, and chops a single word if it is still wider than the column
 def wrapText(text, font_name, font_size, max_width):
     if not text or max_width <= 0:
         return []
@@ -74,6 +76,8 @@ def wrapText(text, font_name, font_size, max_width):
     return lines
 
 
+# keeps foods the user actually added and drops blanks or a quantity of 0
+# a checked box comes through as True, so that still counts as added
 def keepRealFoods(food_items):
     picked = {}
     if not isinstance(food_items, dict):
@@ -97,6 +101,7 @@ def keepRealFoods(food_items):
     return picked
 
 
+# shelf name and the description from data.py
 def shelfWriteup(section):
     detail = SHELF_DETAILS.get(section, SHELF_DETAILS.get("misc", ""))
     if isinstance(detail, (list, tuple)):
@@ -107,7 +112,8 @@ def shelfWriteup(section):
     return label, text
 
 
-# skip empty shelves
+# numbers only the shelves that have food, top of the fridge down
+# sorts the saved list first, then skips empty sections so the numbers dont jump
 def numberedShelves(food_items):
     picked = keepRealFoods(food_items)
     sorted_bins = sort_food(picked)
@@ -131,6 +137,7 @@ def numberedShelves(food_items):
     return shelves
 
 
+# how tall the notes get at this font size, used to shrink the text if needed
 def citationHeight(shelves, font_size, width):
     body_size = max(font_size - 1, 6)
     line_gap = body_size + 2
@@ -147,6 +154,7 @@ def citationHeight(shelves, font_size, width):
     return height
 
 
+# draws the numbered shelf notes down the right side and stops at the bottom margin
 def drawCitations(page, shelves, font_size, x, y, width, bottom):
     body_size = max(font_size - 1, 6)
     line_gap = body_size + 2
@@ -192,6 +200,7 @@ def drawCitations(page, shelves, font_size, x, y, width, bottom):
         y += 6
 
 
+# jpeg bytes for pymupdf, since it doesnt take the pillow image directly
 def imageBytes(fridge_image):
     if fridge_image is None:
         return None
@@ -202,6 +211,8 @@ def imageBytes(fridge_image):
 
 
 # fridge over the pantry, notes on the right
+# both photos split the left column and the writeups use whatever width is left
+# the font steps down if the notes would run off the bottom of the page
 def buildFridgePdf(fridge_image, pantry_image, shelves):
     if shelves is None:
         shelves = []
@@ -225,7 +236,13 @@ def buildFridgePdf(fridge_image, pantry_image, shelves):
             photo_height = (column_height - gap) / 2
         else:
             photo_height = column_height
-        photo_width = photo_height * (fridge_image.width / fridge_image.height)
+
+        # missing photo shouldnt crash the page, notes can still go on the right
+        sized_photo = fridge_image if fridge_image is not None else pantry_image
+        if sized_photo is not None and sized_photo.height:
+            photo_width = photo_height * (sized_photo.width / sized_photo.height)
+        else:
+            photo_width = 280
 
         notes_x = margin + photo_width + 12
         notes_width = letter_width - notes_x - margin
@@ -255,11 +272,16 @@ def buildFridgePdf(fridge_image, pantry_image, shelves):
 
 
 # sorting key on its own page
+# missing file or an empty pdf returns nothing and the button shows a warning
 def buildSortingKeyPdf():
     if not sorting_key_path.is_file():
         return None
 
     source = pymupdf.open(sorting_key_path)
+    if source.page_count < 1:
+        source.close()
+        return None
+
     doc = pymupdf.open()
     try:
         page = doc.new_page(width=letter_width, height=letter_height)
