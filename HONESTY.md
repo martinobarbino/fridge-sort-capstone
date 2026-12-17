@@ -5,7 +5,7 @@ Assignment: Capstone Project
 Sources: 
 I, Sean Marlow, acknowledge my use of Generative AI in the preparation of this assignment in the form of OpenAI ChatGPT.
 ChatGPT was used in the following ways:
-- Assisted in understanding python and streamlit functionality
+- Assisted in understanding pillow and streamlit functionality
 - Assisted in understand of CSS and HTML for the UI
 - Design elements and formating the slide presentations
 
