@@ -11,17 +11,13 @@ from data import food_images, food_sections, SHELF_LABELS, SHELF_DETAILS
 from style import styles
 from food_pdf import buildFridgePdf, buildSortingKeyPdf, keepRealFoods, numberedShelves
 
-#Title page
-styles()
-
-
-#current state of the food items and fridge
-if "food_items" not in st.session_state:
-    st.session_state.food_items = {}
-if "show_sorted_fridge" not in st.session_state:
-    st.session_state.show_sorted_fridge = False
-if "show_preview" not in st.session_state:
-    st.session_state.show_preview = False
+def initializeSessionState():
+    if "food_items" not in st.session_state:
+        st.session_state.food_items = {}
+    if "show_sorted_fridge" not in st.session_state:
+        st.session_state.show_sorted_fridge = False
+    if "show_preview" not in st.session_state:
+        st.session_state.show_preview = False
 
 
 #saving food item quantities
@@ -31,6 +27,7 @@ def saveFoodItem(item):
         st.session_state.food_items[item] = quantity
     else:
         st.session_state.food_items.pop(item, None)
+
 
 #Getting rid of food saved options
 def clearFoodItems():
@@ -52,7 +49,7 @@ def previewFoodItems():
 
 
 @st.cache_data
-def food_popover_image_label(image_path, food):
+def foodPopoverImageLabel(image_path, food):
     with Image.open(image_path) as image:
         image = image.convert("RGBA")
         image.thumbnail((48, 48))
@@ -61,6 +58,63 @@ def food_popover_image_label(image_path, food):
 
     image_data = base64.b64encode(buffer.getvalue()).decode("ascii")
     return f"![{food}](data:image/png;base64,{image_data}) {food}"
+
+
+def foodImageLookup():
+    return {
+        name.strip().casefold(): path
+        for name, path in food_images.items()
+    }
+
+
+def renderFoodPopovers(sections):
+    image_lookup = foodImageLookup()
+
+    for section, foods in sections.items():
+        reason, benefit = SHELF_DETAILS.get(section, SHELF_DETAILS["misc"])
+        section_label = SHELF_LABELS.get(
+            section,
+            section.replace("_", " ").title(),
+        )
+
+        for start in range(0, len(foods), 2):
+            food_row = foods[start:start + 2]
+            food_columns = st.columns(len(food_row), gap="small")
+
+            for food, food_column in zip(food_row, food_columns):
+                image_path = image_lookup.get(food.strip().casefold())
+                if image_path:
+                    image_path = Path(__file__).parent / image_path
+                    label = foodPopoverImageLabel(str(image_path), food)
+                else:
+                    label = food
+
+                with food_column.popover(
+                    label,
+                    help=f"Why {food} is stored in {section_label.lower()}",
+                ):
+                    st.subheader(
+                        f"Why is {food} stored in {section_label.lower()}?"
+                    )
+                    st.write(reason)
+                    st.divider()
+                    st.markdown(f"**Benefits**  \n{benefit}")
+
+
+def filterFoodSections(search_term):
+    visible_sections = {}
+    for category, items in food_sections.items():
+        if not search_term or search_term in category.casefold():
+            visible_sections[category] = items
+        else:
+            matching_items = [
+                item for item in items
+                if search_term in item.casefold()
+            ]
+            if matching_items:
+                visible_sections[category] = matching_items
+
+    return visible_sections
 
 
 # x, y, width, height for each shelf. standard door is two boxes
@@ -208,10 +262,7 @@ def create_fridge_image(sorted_food):
     boxes = shelfBoxes(fridge_type)
 
     # layout list says Hot Dog, the picture is Hotdog
-    image_lookup = {
-        name.strip().casefold(): path
-        for name, path in food_images.items()
-    }
+    image_lookup = foodImageLookup()
     if "hotdog" in image_lookup:
         image_lookup.setdefault("hot dog", image_lookup["hotdog"])
 
@@ -257,10 +308,7 @@ def create_pantry_image(sorted_foods):
     y = 120
 
     #image lookup to get specific image from "images"
-    image_lookup = {
-        name.strip().casefold(): path
-        for name, path in food_images.items()
-    }
+    image_lookup = foodImageLookup()
 
     #get only pantry items
     pantry_food = sorted_foods.get("pantry", [])
@@ -337,257 +385,172 @@ def getFridgePdf():
     return buildFridgePdf(photo, pantry, shelves)
 
 
-#button actions and style for preview, sort, and clear
-sorted_food = sort_food(
-    st.session_state.food_items if st.session_state.show_sorted_fridge else {}
+def renderStorageColumns(sorted_food):
+    fridge_col, pantry_col, right_col = st.columns([1, 0.7, 1.3])
+
+    with fridge_col:
+        with st.container(border=False, key="fridge_box"):
+            show_fridge(create_fridge_image(sorted_food))
+            if st.session_state.show_sorted_fridge:
+                fridge_food = {
+                    section: foods
+                    for section, foods in sorted_food.items()
+                    if section != "pantry"
+                }
+                renderFoodPopovers(fridge_food)
+
+    with pantry_col:
+        st.markdown(
+            "<div style='height: 90px;'></div>",
+            unsafe_allow_html=True,
+        )
+        with st.container(border=False, key="pantry_box"):
+            show_pantry(create_pantry_image(sorted_food))
+            if st.session_state.show_sorted_fridge:
+                renderFoodPopovers({"pantry": sorted_food.get("pantry", [])})
+
+    return right_col
+
+
+def renderDownloadButtons():
+    has_saved_food = bool(keepRealFoods(st.session_state.food_items))
+    fridge_pdf = getFridgePdf() if has_saved_food else None
+    sorting_key_pdf = buildSortingKeyPdf()
+    pdf_stamp = datetime.now().strftime("%b %d, %Y %I-%M %p")
+
+    if has_saved_food and fridge_pdf is None:
+        st.warning("Fridge PDF unavailable")
+    else:
+        st.download_button(
+            "Download your fridge",
+            data=fridge_pdf if has_saved_food else b"",
+            file_name=f"My Fridge ({pdf_stamp}).pdf",
+            mime="application/pdf",
+            icon=":material/picture_as_pdf:",
+            disabled=not has_saved_food,
+            help=(
+                None
+                if has_saved_food
+                else "Add food to the fridge to download a guide"
+            ),
+            use_container_width=True,
+            key="download_fridge",
+        )
+
+    if sorting_key_pdf is None:
+        st.warning("Sorting key PDF unavailable")
+    else:
+        st.download_button(
+            "Download sorting key",
+            data=sorting_key_pdf,
+            file_name=f"Sorting Key ({pdf_stamp}).pdf",
+            mime="application/pdf",
+            icon=":material/picture_as_pdf:",
+            use_container_width=True,
+        )
+
+
+def renderFoodSelectionPanel(right_col):
+    with right_col:
+        st.subheader("What kind of food do you put in your Fridge?")
+
+        with st.popover("How to Use", icon=":material/help:"):
+            st.subheader("How to Use the Fridge Friends Sorting")
+            st.markdown("""
+            **1. Choose Your Fridge**
+
+            Select the refrigerator that best matches yours.
+
+            **2. Select Your Food**
+
+            Browse the food categories or use the search bar.
+            Enter the quantity of each food item.
+
+            **3. Preview Your Items**
+
+            Click Preview Items to review your selected foods.
+
+            **4. Sort Your Food**
+
+            Click Sort Your Food to automatically organize
+            your items into the fridge and pantry.
+
+            **5. Learn About Food Storage**
+
+            Click the food icons below the fridge or pantry
+            to learn why each item is stored in its location.
+
+            **6. Download Your Guide**
+
+            Download your fridge as a PDF, or download the sorting key on its own.
+
+            **7. Start Over**
+
+            Click Clear Items to reset your food selections.
+            """)
+
+        preview_column, sort_column, clear_column = st.columns(3)
+        preview_column.button(
+            "Preview Items",
+            use_container_width=True,
+            on_click=previewFoodItems,
+        )
+        sort_column.button(
+            "Sort Your Food",
+            use_container_width=True,
+            on_click=sortFoodItems,
+        )
+        clear_column.button(
+            "Clear Items",
+            use_container_width=True,
+            on_click=clearFoodItems,
+        )
+
+        food_search = st.text_input("Search foods", placeholder="Search here")
+        search_term = food_search.strip().casefold()
+        visible_sections = filterFoodSections(search_term)
+
+        if visible_sections:
+            category_columns = st.columns(2)
+            for index, (category, items) in enumerate(visible_sections.items()):
+                category_column = category_columns[index % len(category_columns)]
+                with category_column.expander(category):
+                    with st.container(height=150, border=False):
+                        for item in items:
+                            st.checkbox(
+                                item,
+                                value=st.session_state.food_items.get(item, 0) > 0,
+                                key=f"food_{item}",
+                                on_change=saveFoodItem,
+                                args=(item,),
+                            )
+        elif search_term:
+            st.info(f'No foods found matching "{food_search.strip()}".')
+
+        if st.session_state.show_preview:
+            st.subheader("Your Items")
+            if st.session_state.food_items:
+                item_columns = st.columns(4)
+                for index, (item, quantity) in enumerate(
+                    st.session_state.food_items.items()
+                ):
+                    with item_columns[index % len(item_columns)]:
+                        st.markdown(f"**{item}**  \n{quantity}")
+            else:
+                st.info("No food items selected.")
+
+
+# executes each function in order to display the app
+styles()
+initializeSessionState()
+
+selected_food = (
+    st.session_state.food_items
+    if st.session_state.show_sorted_fridge
+    else {}
 )
+sorted_food = sort_food(selected_food)
 
-#Creating the columns to display the fridge and pantry options
-fridge_col, pantry_col, right_col = st.columns([1, 0.7, 1.3])
-
-with fridge_col:
-    with st.container(border=False, key="fridge_box"):
-        show_fridge(create_fridge_image(sorted_food))
-
-with pantry_col:
-    st.markdown(
-        "<div style='height: 90px;'></div>",
-        unsafe_allow_html=True
-    )
-    with st.container(border=False, key="pantry_box"):
-        show_pantry(create_pantry_image(sorted_food))
-
-
-
-# downloads, not with preview / sort / clear
-# fridge pdf stays off until something is saved
-has_saved_food = bool(keepRealFoods(st.session_state.food_items))
-fridge_pdf = getFridgePdf() if has_saved_food else None
-sorting_key_pdf = buildSortingKeyPdf()
-pdf_stamp = datetime.now().strftime("%b %d, %Y %I-%M %p")
-
-if has_saved_food and fridge_pdf is None:
-    st.warning("Fridge PDF unavailable")
-else:
-    st.download_button(
-        "Download your fridge",
-        data=fridge_pdf if has_saved_food else b"",
-        file_name=f"My Fridge ({pdf_stamp}).pdf",
-        mime="application/pdf",
-        icon=":material/picture_as_pdf:",
-        disabled=not has_saved_food,
-        help=None if has_saved_food else "Add food to the fridge to download a guide",
-        use_container_width=True,
-        key="download_fridge",
-    )
-
-if sorting_key_pdf is None:
-    st.warning("Sorting key PDF unavailable")
-else:
-    st.download_button(
-        "Download sorting key",
-        data=sorting_key_pdf,
-        file_name=f"Sorting Key ({pdf_stamp}).pdf",
-        mime="application/pdf",
-        icon=":material/picture_as_pdf:",
-        use_container_width=True,
-    )
-
-
-with right_col:
-    st.subheader("What kind of food do you put in your Fridge?")
-
-        # How to use the application
-    with st.popover("How to Use", icon=":material/help:"):
-        st.subheader("How to Use the Fridge Friends Sorting")
-
-        st.markdown("""
-        **1. Choose Your Fridge**
-
-        Select the refrigerator that best matches yours.
-
-        **2. Select Your Food**
-
-        Browse the food categories or use the search bar.
-        Enter the quantity of each food item.
-
-        **3. Preview Your Items**
-
-        Click Preview Items to review your selected foods.
-
-        **4. Sort Your Food**
-
-        Click Sort Your Food to automatically organize
-        your items into the fridge and pantry.
-
-        **5. Learn About Food Storage**
-
-        Click the food icons at the bottom of the page
-        to learn why each item is stored in its location.
-
-        **6. Download Your Guide**
-
-        Download your fridge as a PDF, or download the sorting key on its own.
-
-        **7. Start Over**
-
-        Click Clear Items to reset your food selections.
-        """)
-
-    #The three user input buttons on the top of the selections
-    preview_column, sort_column, clear_column = st.columns(3)
-
-    preview_column.button(
-        "Preview Items",
-        use_container_width=True,
-        on_click=previewFoodItems
-    )
-
-    sort_column.button(
-        "Sort Your Food",
-        use_container_width=True,
-        on_click=sortFoodItems
-    )
-
-    clear_column.button(
-        "Clear Items",
-        use_container_width=True,
-        on_click=clearFoodItems
-    )
-
-    food_search = st.text_input("Search foods", placeholder="Search here")
-    search_term = food_search.strip().casefold()
-
-    # Search filter
-    visible_sections = {}
-
-    for category, items in food_sections.items():
-        if not search_term or search_term in category.casefold():
-            visible_sections[category] = items
-        else:
-            matching_items = [
-                item for item in items
-                if search_term in item.casefold()
-            ]
-
-            if matching_items:
-                visible_sections[category] = matching_items
-
-    # Display food categories in two columns
-    if visible_sections:
-        category_columns = st.columns(2)
-
-        for index, (category, items) in enumerate(visible_sections.items()):
-            with category_columns[index % len(category_columns)].expander(category):
-                with st.container(height=150, border=False):
-                    for item in items:
-                        st.checkbox(
-                            item,
-                            value=st.session_state.food_items.get(item, 0) > 0,
-                            key=f"food_{item}",
-                            on_change=saveFoodItem,
-                            args=(item,),
-                        )
-
-    #if no matching items are found in the search, adds to misc
-    elif search_term:
-        st.info(
-            f'Could not find "{food_search.strip()}". Add it as a Misc item:'
-        )
-        with st.form("search_misc_item_form", clear_on_submit=True):
-            misc_quantity = st.number_input(
-                "Quantity", min_value=1, step=1, value=1
-            )
-            add_search_misc_item = st.form_submit_button(
-                f"Add {food_search.strip()} to Misc"
-            )
-
-        if add_search_misc_item:
-            misc_name = food_search.strip()
-            st.session_state.food_items[misc_name] = (
-                st.session_state.food_items.get(misc_name, 0) + misc_quantity
-            )
-            st.success(f"Added {misc_name} to Misc.")
-
-
-
-    #adding misc items section
-    with st.expander("Misc"):
-        with st.form("misc_item_form", clear_on_submit=True):
-            name_column, quantity_column, button_column = st.columns([3, 1, 1])
-            misc_name = name_column.text_input(
-                "Item name", placeholder="Item name", label_visibility="collapsed"
-            )
-            misc_quantity = quantity_column.number_input(
-                "Quantity", min_value=0, step=1, value=0, label_visibility="collapsed",
-            )
-            add_item = button_column.form_submit_button("Add item")
-
-        if add_item:
-            misc_name = misc_name.strip()
-            if not misc_name:
-                st.warning("Enter an item name before adding it.")
-            elif misc_quantity == 0:
-                st.warning("Quantity must be greater than 0.")
-            else:
-                st.session_state.food_items[misc_name] = (
-                    st.session_state.food_items.get(misc_name, 0) + misc_quantity
-                )
-
-    if st.session_state.show_preview:
-        st.subheader("Your Items")
-
-        if st.session_state.food_items:
-            item_columns = st.columns(4)
-
-            for index, (item, quantity) in enumerate(
-                st.session_state.food_items.items()
-            ):
-                with item_columns[index % len(item_columns)]:
-                    st.markdown(f"**{item}**  \n{quantity}")
-        else:
-            st.info("No food items selected.")
-#Popover information for each food listed
-if st.session_state.show_sorted_fridge:
-    image_lookup = {
-        name.strip().casefold(): path
-        for name, path in food_images.items()
-    }
-    food_columns = st.columns(4, gap="small")
-    image_index = 0
-
-    for section, foods in sorted_food.items():
-        reason, benefit = SHELF_DETAILS.get(section, SHELF_DETAILS["misc"])
-        section_label = SHELF_LABELS.get(
-            section,
-            section.replace("_", " ").title(),
-        )
-
-        for food in foods:
-            image_path = image_lookup.get(food.strip().casefold())
-        for food in foods:
-            image_path = image_lookup.get(food.strip().casefold())
-
-            if image_path:
-                image_path = Path(__file__).parent / image_path
-                label = food_popover_image_label(str(image_path), food)
-            else:
-                label = food
-            if image_path:
-                image_path = Path(__file__).parent / image_path
-                label = food_popover_image_label(str(image_path), food)
-            else:
-                label = food
-
-            with food_columns[image_index % len(food_columns)].popover(
-                label,
-                help=f"Why {food} is stored in {section_label.lower()}",
-            ):
-                st.subheader(
-                    f"Why is {food} stored in {section_label.lower()}?"
-                )
-                st.write(reason)
-                st.divider()
-                st.markdown(f"**Benefits**  \n{benefit}")
-
-            image_index += 1
+right_col = renderStorageColumns(sorted_food)
+renderDownloadButtons()
+renderFoodSelectionPanel(right_col)
